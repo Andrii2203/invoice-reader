@@ -1,10 +1,7 @@
 import { loadPyodide } from "./lib/pyodide.mjs";
 import { LANG } from "./lang.js";
 const $ = (id) => document.getElementById(id), KEY = "invoice-reader-templates";
-let lang, T;
-try { lang = localStorage.getItem("invoice-reader-lang"); } catch {}
-if (!LANG[lang]) lang = navigator.language.slice(0, 2) in LANG ? navigator.language.slice(0, 2) : "en";
-T = LANG[lang]; const FIELDS = { ...T.f }, why = (c) => T.r[c] || c;
+let lang = document.documentElement.lang, T = LANG[lang], own = true; const FIELDS = { ...T.f }, why = (c) => T.r[c] || c;
 let state = "loading"; const status = (s, text) => { state = s; $("status").textContent = text ?? T[s]; };
 const note = (s, warn) => { $("note").textContent = s; $("note").className = warn ? "warn" : ""; };
 const rows = [];
@@ -278,12 +275,12 @@ addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.ad
 addEventListener("dragleave", () => $("drop").classList.remove("over"));
 addEventListener("drop", (e) => { e.preventDefault(); $("drop").classList.remove("over"); add(e.dataTransfer.files); });
 function speak(l) { // мова сторінки
-  lang = l; T = LANG[l]; Object.assign(FIELDS, T.f); document.documentElement.lang = l; document.title = T.title;
+  lang = l; T = LANG[l]; Object.assign(FIELDS, T.f); document.documentElement.lang = l;
+  if (!own) { document.title = $("h1").textContent = T.title; $("lead").textContent = T.lead; } own = false; // each page has its own title in the HTML
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = T[e.dataset.t]; }); document.querySelectorAll("[data-e]").forEach((e) => { e.textContent = T.e[e.dataset.e]; });
   $("steps").replaceChildren(...T.steps.map((s) => Object.assign(document.createElement("li"), { textContent: s }))); $("esc").setAttribute("aria-label", T.close);
   $("head").innerHTML = [T.file, ...Object.values(FIELDS)].map((f) => `<th>${f}</th>`).join("");
-  $("langs").replaceChildren(...Object.keys(LANG).map((k) => { const b = Object.assign(document.createElement("button"), { type: "button", textContent: LANG[k].name, lang: k }); b.setAttribute("aria-pressed", k === l);
-    b.onclick = () => { try { localStorage.setItem("invoice-reader-lang", k); } catch {} speak(k); }; return b; }));
+  for (const a of $("langs").children) { a.lang === l ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); a.onclick = (e) => { if (rows.length) { e.preventDefault(); speak(a.lang); } }; } // with invoices open, switch in place: leaving would lose them
   if (state !== "reading") status(state); note(""); closePop();
   for (const r of rows) if (r.text) paint(r);
   if (current) { if (!current.text) $("doc").replaceChildren(T.e[current.error]); frames(); }
@@ -297,9 +294,9 @@ if ("serviceWorker" in navigator && isSecureContext) try {
 } catch (e) { console.warn(e); }
 let py;
 try {
-  py = await loadPyodide({ indexURL: new URL("./lib/", location.href).href });
+  py = await loadPyodide({ indexURL: new URL("./lib/", document.baseURI).href });
   const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r; };
-  await py.loadPackage((await (await get("lib/wheels.json")).json()).map((f) => new URL("./lib/" + f, location.href).href));
+  await py.loadPackage((await (await get("lib/wheels.json")).json()).map((f) => new URL("./lib/" + f, document.baseURI).href));
   py.unpackArchive(await (await get("engine.zip")).arrayBuffer(), "zip", { extractDir: "/app" });
   const js = py.runPython("import sys; sys.path.insert(0, '/app'); import most; most.js");
   const raw = (f, ...a) => JSON.parse(js(f, ...a.map((x) => JSON.stringify(x ?? null))));

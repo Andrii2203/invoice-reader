@@ -1,8 +1,12 @@
-# Invoice reader
+# Invoice reader: PDF invoice to Excel, in your browser
 
-Drop invoices as PDF or photo, get a table. It runs in the browser: files are not uploaded, there is no server.
+Convert PDF invoices, scans and photos to Excel, CSV or JSON, with line items. It runs in the browser: files are not uploaded, there is no server.
 
 **Open it: https://andrii2203.github.io/invoice-reader/**
+
+Also in [Polski](https://andrii2203.github.io/invoice-reader/pl/), [Deutsch](https://andrii2203.github.io/invoice-reader/de/), [Français](https://andrii2203.github.io/invoice-reader/fr/), [Nederlands](https://andrii2203.github.io/invoice-reader/nl/). More: [invoice OCR](https://andrii2203.github.io/invoice-reader/invoice-ocr/), [extracting invoice data](https://andrii2203.github.io/invoice-reader/extract-invoice-data/).
+
+![Sample invoice with a frame around every value that was read](preview.png)
 
 - Every value is framed on the invoice itself. Yellow frames need a check: fix one, or press Enter if it is right.
 - Value not found? Click it or draw around it on the page and say what it is.
