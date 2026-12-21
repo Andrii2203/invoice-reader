@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/374eadea-4de4-4590-93a0-c5870759396e
+
 # Invoice reader: PDF invoice to Excel, in your browser
 
 Convert PDF invoices, scans and photos to Excel, CSV or JSON, with line items. It runs in the browser: files are not uploaded, there is no server.
