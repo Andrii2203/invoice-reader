@@ -1,7 +1,7 @@
 import { loadPyodide } from "./lib/pyodide.mjs";
 import { LANG } from "./lang.js";
 const $ = (id) => document.getElementById(id), KEY = "invoice-reader-templates";
-let lang = document.documentElement.lang, T = LANG[lang], own = true; const FIELDS = { ...T.f }, why = (c) => T.r[c] || c;
+let lang = document.documentElement.lang, T = LANG[lang], own = true; const FIELDS = { ...T.f }, OWN = "invoice-reader-fields", why = (c) => T.r[c] || c;
 let state = "loading"; const status = (s, text) => { state = s; $("status").textContent = text ?? T[s]; };
 const note = (s, warn) => { $("note").textContent = s; $("note").className = warn ? "warn" : ""; };
 const rows = [];
@@ -15,14 +15,14 @@ function read(row) {
   const r = call("czytaj", row.text, templates);
   row.known = r.known;
   for (const f in FIELDS) if (!row.done.has(f)) { row.values[f] = r.values[f]; row.check[f] = r.check[f]; }
-  if (!r.invoice && !r.known) for (const f in FIELDS) if (!row.done.has(f)) row.check[f] = "form";
+  if (!r.invoice && !r.known) for (const f in T.f) if (!row.done.has(f)) row.check[f] = "form";
 }
 function paint(row) {
   for (const f in FIELDS) {
     const i = row.inputs[f];
     if (i !== document.activeElement || !i.dirty) i.value = show(f, row.values[f]);
     i.parentElement.classList.toggle("check", !!row.check[f]);
-    i.title = row.check[f] ? why(row.check[f]) : "";
+    i.title = [show(f, row.values[f]), row.check[f] && why(row.check[f])].filter(Boolean).join(" · ");
     i.setAttribute("aria-label", `${FIELDS[f]}, ${row.name}${row.check[f] ? `, ${T.check}: ` + why(row.check[f]) : ""}`);
   }
 }
@@ -67,14 +67,36 @@ function frames() {
     b.title = `${FIELDS[f]}: ${show(f, row.values[f])}${row.check[f] ? " (" + why(row.check[f]) + ")" : ""}`; b.setAttribute("aria-label", b.title);
     put(b, [r[0] - .003, r[1] - .001, r[2] + .003, r[3] + .001]); b.onclick = () => edit(f); b.append(t); pages[n].append(b); boxes[f] = b;
   }
-  const seen = open.filter((f) => boxes[f]), rest = open.filter((f) => !boxes[f]);
+  const seen = open.filter((f) => boxes[f]);
   $("all").hidden = !seen.length; $("all").textContent = seen.length === 1 ? T.oneok : T.allok(seen.length);
   const nx = rows.find((r) => r !== row && r.text && todo(r).length); $("next").hidden = !!open.length || !nx; $("next").textContent = nx ? T.next(nx.name) : ""; $("next").onclick = () => select(nx);
-  $("missing").replaceChildren(...(row?.photo && !row.text ? [T.e.busy] : rest.length ? [T.missing] : []), ...rest.map((f) => {
-    const b = document.createElement("button"); b.type = "button"; b.dataset.f = f; b.textContent = FIELDS[f] + (row.values[f] == null ? "" : ": " + show(f, row.values[f])); b.onclick = () => edit(f); return b; }));
+  fieldList(row);
   $("tabs").replaceChildren(...rows.map((r) => { const b = document.createElement("button"), n = r.text ? todo(r).length : 0; b.type = "button"; b.textContent = r.name; b.className = r === row ? "on" : ""; if (n) { const k = document.createElement("b"); k.textContent = n; k.title = `${T.tocheck}: ${n}`; b.append(k); } b.onclick = () => select(r); return b; }));
   drawItems();
 }
+
+// --- список полів поряд із документом: усі назви й значення; власні поля додає людина ---
+function fieldList(row) {
+  const on = !!row?.text; $("addf").hidden = !on; $("missing").hidden = !on || !Object.keys(FIELDS).some((f) => row.values[f] == null);
+  if (!on) return $("fields").replaceChildren(row?.photo ? T.e.busy : "");
+  $("fields").replaceChildren(...Object.keys(FIELDS).map((f) => {
+    const d = document.createElement("div"), b = document.createElement("button"), n = document.createElement("span"), v = document.createElement("b"); b.type = "button"; b.dataset.f = f; b.className = row.check[f] ? "check" : "";
+    n.textContent = FIELDS[f]; v.textContent = row.values[f] == null ? "—" : typeof row.values[f] === "number" ? money(row.values[f]) : row.values[f]; b.title = row.check[f] ? why(row.check[f]) : ""; b.append(n, v); d.append(b);
+    b.onclick = () => edit(f, b); b.onmouseenter = b.onfocus = () => boxes[f]?.classList.add("hi"); b.onmouseleave = b.onblur = () => boxes[f]?.classList.remove("hi");
+    if (f.startsWith("x:")) { const x = document.createElement("button"); x.type = "button"; x.className = "quiet x"; x.textContent = "×"; x.title = T.fdel; x.setAttribute("aria-label", `${T.fdel}: ${FIELDS[f]}`); x.onclick = () => dropField(f); d.append(x); }
+    return d; }));
+}
+const saveOwn = () => { try { localStorage.setItem(OWN, JSON.stringify(Object.keys(FIELDS).filter((f) => f.startsWith("x:")).map((f) => f.slice(2)))); } catch { note(T.nosave, 1); } };
+const head = () => { $("head").replaceChildren(...[T.file, ...Object.values(FIELDS)].map((t) => Object.assign(document.createElement("th"), { textContent: t, title: t }))); document.querySelectorAll("#rows td.err").forEach((c) => { c.colSpan = Object.keys(FIELDS).length; }); };
+function addField(name) { // повертає ключ поля; наявна назва не подвоюється
+  name = name.trim().replace(/\s+/g, " "); if (!name) return null;
+  const same = Object.keys(FIELDS).find((f) => FIELDS[f].toLowerCase() === name.toLowerCase()); if (same) return same;
+  const f = "x:" + name; FIELDS[f] = name; saveOwn(); head(); for (const r of rows) if (r.text) { cellFor(r, f); read(r); paint(r); }
+  return f;
+}
+function dropField(f) { closePop(); delete FIELDS[f]; saveOwn(); for (const r of rows) if (r.text) { r.inputs[f].parentElement.remove(); for (const o of [r.inputs, r.values, r.check, r.places]) delete o[f]; r.done.delete(f); } head(); frames(); }
+$("addf").onsubmit = (e) => { e.preventDefault(); const f = addField($("newf").value); if (!f) return $("newf").focus(); $("newf").value = ""; frames(); edit(f, listed(f)); };
+const listed = (f) => $("fields").querySelector(`[data-f="${CSS.escape(f)}"]`);
 
 // --- рядки товарів: сума рядків має дати нетто або брутто ---
 const fits = (row) => { const s = row.items.reduce((a, x) => a + (x.amount ?? NaN), 0); return !!row.items.length && ["total_net", "total_gross"].some((k) => typeof row.values[k] === "number" && Math.abs(s - row.values[k]) <= .011 + .002 * row.items.length); };
@@ -92,24 +114,51 @@ function sumNote(row) { const n = row.items.length; $("sum").textContent = !n ? 
 function drawItems() {
   const row = current; $("items").hidden = !row?.text || !lines; if ($("items").hidden) return;
   items(row); sumNote(row); $("ihead").replaceChildren(...[...T.i, ""].map((t) => Object.assign(document.createElement("th"), { textContent: t })));
+  document.querySelectorAll(".item").forEach((e) => e.remove());
   $("irows").replaceChildren(...row.items.map((it, n) => {
+    const p = ready === row && it.place && pages[it.place[0]], r = document.createElement("i"); if (p) { r.className = "item"; put(r, it.place.slice(1)); p.append(r); }
     const tr = document.createElement("tr"), x = document.createElement("button"); x.type = "button"; x.className = "quiet x"; x.textContent = "×"; x.title = T.idel; x.setAttribute("aria-label", `${T.idel}: ${it.description}`);
     x.onclick = () => { row.items.splice(n, 1); row.mine = true; row.fit = fits(row); drawItems(); };
     for (const [k, c] of COLS.entries()) { const td = tr.insertCell(), i = document.createElement("input"); if (k) td.className = "num"; i.spellcheck = false; i.setAttribute("aria-label", `${T.i[k]} ${n + 1}`);
-      const text = () => c === "amount" && it.amount != null ? money(it.amount) : plain(it[c]); i.value = text(); i.onfocus = () => point(it.place);
+      const text = () => c === "amount" && it.amount != null ? money(it.amount) : plain(it[c]); i.value = text(); i.title = i.value; i.onfocus = () => point(it.place);
       i.onchange = () => { it[c] = k ? number(i.value) : i.value.trim(); i.value = text(); row.mine = true; row.fit = fits(row); sumNote(row); }; td.append(i); }
+    tr.onmouseenter = () => r.classList.add("hi"); tr.onmouseleave = () => r.classList.remove("hi");
     tr.insertCell().append(x); return tr; }));
+}
+const NUM = /^[^\d\w]{0,2}-?\d[\d.,'’]*[^\d\w]{0,2}$/, toNumber = (s) => number(s.replace(/[^\d.,\s'’-]/g, "").trim());
+const around = (ws) => [ws[0][1], Math.min(...ws.map((w) => w[3])), Math.min(...ws.map((w) => w[4])), Math.max(...ws.map((w) => w[5])), Math.max(...ws.map((w) => w[6]))];
+function itemsChanged() { current.items.sort((a, b) => a.place && b.place ? a.place[0] - b.place[0] || a.place[2] - b.place[2] : 0); current.mine = true; current.fit = fits(current); closePop(); drawItems(); }
+function itemAt(ws) { // рядок товару на тій самій висоті сторінки або новий
+  const [n, x0, y0, x1, y1] = around(ws), y = (y0 + y1) / 2; let it = current.items.find((i) => i.place?.[0] === n && y >= i.place[2] - .002 && y <= i.place[4] + .002);
+  if (!it) current.items.push(it = { description: "", quantity: null, unit_price: null, amount: null, place: [n, x0, y0, x1, y1] });
+  it.place = [n, Math.min(x0, it.place[1]), Math.min(y0, it.place[2]), Math.max(x1, it.place[3]), Math.max(y1, it.place[4])]; return it;
+}
+function itemPart(c, text, ws) { const v = c === "description" ? text.trim() : toNumber(text); if (v == null || v === "") { $("lab").textContent = T.bad.amount; return; } itemAt(ws)[c] = v; itemsChanged(); }
+function wholeRows(ws) { // обведено цілий рядок або кілька: назва, кількість × ціна = сума
+  const lines = []; for (const w of [...ws].sort((a, b) => a[4] + a[6] - b[4] - b[6])) { const l = lines.at(-1), y = (w[4] + w[6]) / 2; l && y < l[0][6] && y > l[0][4] ? l.push(w) : lines.push([w]); }
+  let last = null;
+  for (const l of lines) {
+    l.sort((a, b) => a[3] - b[3]); let best = null;
+    const one = l.map((w, i) => [w[0], i, i + 1]), two = []; for (let i = 0; i < one.length; i++) { const nx = one[i + 1]; if (nx && /^\d{1,3}$/.test(one[i][0]) && /^\d{3}([.,]\d+)?$/.test(nx[0])) { two.push([one[i][0] + nx[0], i, i + 2]); i++; } else two.push(one[i]); } // «1 234,00» — одне число
+    for (const t of [one, two]) { const n = t.filter((x) => NUM.test(x[0])).map((x) => [toNumber(x[0]), x[1]]).filter((x) => x[0] != null);
+      for (let a = 0; a < n.length && !best; a++) for (let b = a + 1; b < n.length && !best; b++) for (let c = b + 1; c < n.length && !best; c++) if (n[c][0] && Math.abs(n[a][0] * n[b][0] - n[c][0]) <= .011) best = [n[a], n[b], n[c]]; }
+    const nums = l.map((w, i) => [NUM.test(w[0]) ? toNumber(w[0]) : null, i]).filter((x) => x[0] != null && x[1]);
+    const name = (to) => l.slice(0, to).map((w) => w[0]).join(" ").replace(/^\d{1,3}\.?\s+(?=\S)/, "");
+    if (!best && !nums.length) { if (last) { last.description = `${last.description} ${name(l.length)}`.trim(); last.place = [last.place[0], Math.min(last.place[1], around(l)[1]), last.place[2], Math.max(last.place[3], around(l)[3]), Math.max(last.place[4], around(l)[4])]; } continue; }
+    last = itemAt(l); if (best) Object.assign(last, { description: name(best[0][1]), quantity: best[0][0], unit_price: best[1][0], amount: best[2][0] }); else Object.assign(last, { description: name(nums.at(-1)[1]), amount: nums.at(-1)[0] });
+  }
+  if (!last) { $("lab").textContent = T.bad.amount; return; } itemsChanged();
 }
 function point(b) { document.querySelectorAll(".sel").forEach((e) => e.remove()); if (!b || !pages[b[0]]) return; const s = document.createElement("div"); s.className = "sel"; put(s, b.slice(1)); pages[b[0]].append(s); }
 $("iadd").onclick = () => { current.items.push({ description: "", quantity: null, unit_price: null, amount: null }); current.mine = true; current.fit = fits(current); drawItems(); $("irows").lastChild.querySelector("input").focus(); };
-function closePop() { $("pop").hidden = true; editing = null; picked = null; document.querySelectorAll(".sel").forEach((e) => e.remove()); document.querySelectorAll(".on:is(.box,#missing button)").forEach((e) => e.classList.remove("on")); }
+function closePop() { $("pop").hidden = true; editing = null; picked = null; document.querySelectorAll(".sel").forEach((e) => e.remove()); document.querySelectorAll(".on:is(.box,#fields button)").forEach((e) => e.classList.remove("on")); }
 function place(el) {
   const a = el.getBoundingClientRect(), z = $("result").getBoundingClientRect(), p = $("pop"); p.hidden = false;
   p.style.left = Math.max(0, Math.min(a.left - z.left, z.width - p.offsetWidth)) + "px"; p.style.top = a.bottom - z.top + 8 + "px";
 }
-function edit(f) { // рамка або назва поля, якого не знайдено
-  closePop(); editing = f; const b = boxes[f], el = b || $("missing").querySelector(`[data-f=${f}]`) || $("bar"); want = b ? null : f;
-  el.classList.add("on"); b?.scrollIntoView({ block: "nearest" });
+function edit(f, from) { // рамка або назва поля в списку; зі списку можна одразу клікнути інше місце
+  closePop(); editing = f; const b = boxes[f], el = from || b || listed(f); want = b && !from ? null : f;
+  b?.classList.add("on"); listed(f).classList.add("on"); b?.scrollIntoView({ block: "nearest" });
   $("lab").textContent = b ? `${FIELDS[f]}${current.check[f] ? ": " + why(current.check[f]).toLowerCase() : ""}` : `${FIELDS[f]}: ${T.empty}`;
   $("val").value = show(f, current.values[f]); $("pick").replaceChildren(); $("ok").hidden = false; place(el); $("val").focus({ preventScroll: true }); $("val").select();
 }
@@ -121,8 +170,13 @@ function choose(ws, el) { // людина показала місце
   const open = todo(current);
   $("pick").replaceChildren(...Object.keys(FIELDS).sort((a, b) => open.includes(b) - open.includes(a)).map((k) => { const b = document.createElement("button"); b.type = "button"; b.dataset.f = k; b.textContent = FIELDS[k]; b.className = open.includes(k) ? "todo" : "";
     b.onclick = () => { const v = $("val").value, l = picked; closePop(); enter(current, k, v, l); }; return b; }));
+  const small = (t) => Object.assign(document.createElement("small"), { textContent: t }), btn = (t, go, d) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.dataset.f = d; b.onclick = go; return b; };
+  const several = ws.filter((w) => NUM.test(w[0])).length > 1; // кілька чисел поруч: найімовірніше, рядок товару
+  if (lines) $("pick")[several ? "prepend" : "append"](small(T.items), ...(several ? [btn(T.whole, () => wholeRows(ws), "item:row")] : []), ...COLS.map((c, k) => btn(T.i[k], () => itemPart(c, $("val").value, ws), "item:" + c)), ...(several ? [small("")] : [btn(T.whole, () => wholeRows(ws), "item:row")]));
+  const nf = Object.assign(document.createElement("input"), { placeholder: T.newf, maxLength: 40, id: "newp" }), put1 = () => { const v = $("val").value, l = picked, k = addField(nf.value); if (!k) return nf.focus(); closePop(); enter(current, k, v, l); };
+  nf.setAttribute("aria-label", T.newf); nf.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); put1(); } }; $("pick").append(small(""), nf, btn(T.add, put1, "new"));
   const s = document.createElement("div"); s.className = "sel"; el.append(s);
-  put(s, [Math.min(...ws.map((w) => w[3])), Math.min(...ws.map((w) => w[4])), Math.max(...ws.map((w) => w[5])), Math.max(...ws.map((w) => w[6]))]); place(s); $("pick").firstChild.focus({ preventScroll: true });
+  put(s, [Math.min(...ws.map((w) => w[3])), Math.min(...ws.map((w) => w[4])), Math.max(...ws.map((w) => w[5])), Math.max(...ws.map((w) => w[6]))]); place(s); $("pick").querySelector("button").focus({ preventScroll: true });
 }
 function pointer(p, n) {
   let a = null, s = null;
@@ -180,13 +234,15 @@ const money = (x) => x.toFixed(2).replace(".", T.dec);
 function addRow(file, r) {
   const tr = $("rows").insertRow(), row = { name: file.name, id: crypto.randomUUID(), file, places: {}, text: r.text, error: r.error, values: {}, check: {}, done: new Set(), inputs: {}, tr };
   const c = tr.insertCell(); c.textContent = c.title = file.name; tr.onclick = () => select(row); rows.push(row);
-  if (r.error || !r.text) { const e = tr.insertCell(); e.colSpan = 12; e.className = "err"; e.dataset.e = r.error || "busy"; e.textContent = T.e[e.dataset.e]; return row; }
+  if (r.error || !r.text) { const e = tr.insertCell(); e.colSpan = Object.keys(FIELDS).length; e.className = "err"; e.dataset.e = r.error || "busy"; e.textContent = T.e[e.dataset.e]; return row; }
   fill(row); return row;
 }
 function fill(row) { // клітинки прочитаного документа
-  const tr = row.tr;
-  for (const f in FIELDS) {
-    const td = tr.insertCell(), i = document.createElement("input");
+  for (const f in FIELDS) cellFor(row, f);
+  read(row); paint(row);
+}
+function cellFor(row, f) {
+    const td = row.tr.insertCell(), i = document.createElement("input");
     td.className = f.endsWith("_name") || f === "iban" ? "wide" : f.startsWith("total_") ? "num" : "";
     i.spellcheck = false; i.oninput = () => { i.dirty = true; }; i.onfocus = () => select(row); i.onchange = () => { if (i.dirty) fromCell(row, f); };
     i.onkeydown = (e) => {
@@ -195,8 +251,6 @@ function fill(row) { // клітинки прочитаного документ
       const next = [...document.querySelectorAll("td.check input")]; (next.find((x) => i.compareDocumentPosition(x) & 4) || next[0])?.focus();
     };
     row.inputs[f] = i; td.append(i);
-  }
-  read(row); paint(row);
 }
 
 // --- фото і скани: читає окремий потік, сторінка весь час вільна ---
@@ -260,15 +314,17 @@ const good = () => rows.filter((r) => r.text);
 const cell = (s) => { s = /^[=+\-@\t\r]/.test(s) && !/^-?\d+([.,]\d+)?$/.test(s) ? "'" + s : s; return s.includes(T.sep) || /["\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; };
 $("csv").onclick = () => download("invoices.csv", "text/csv", "\ufeff" + [[T.file, ...Object.values(FIELDS), T.tocheck], ...good().map((r) => [r.name, ...Object.keys(FIELDS).map((f) => typeof r.values[f] === "number" ? money(r.values[f]) : show(f, r.values[f])),
   Object.keys(FIELDS).filter((f) => r.check[f]).map((f) => FIELDS[f]).join(" / ")])].map((r) => r.map(cell).join(T.sep)).join("\r\n"));
-$("json").onclick = () => download("invoices.json", "application/json", JSON.stringify(good().map((r) => ({ file: r.name, ...r.values, items: items(r).map(({ place, ...x }) => x), items_add_up: r.fit, to_check: Object.keys(FIELDS).filter((f) => r.check[f]) })), null, 2));
+$("json").onclick = () => download("invoices.json", "application/json", JSON.stringify(good().map((r) => ({ file: r.name, ...Object.fromEntries(Object.keys(FIELDS).map((f) => [f.replace(/^x:/, ""), r.values[f] ?? null])), items: items(r).map(({ place, ...x }) => x), items_add_up: r.fit, to_check: Object.keys(FIELDS).filter((f) => r.check[f]).map((f) => f.replace(/^x:/, "")) })), null, 2));
 $("xlsx").onclick = () => {
   const text = (s) => ({ text: String(s ?? "") }), num = (x, o) => x == null ? { text: "" } : { text: plain(x), number: x, ...o }, all = good();
-  const inv = all.map((r) => [text(r.name), ...Object.keys(FIELDS).map((f) => { const v = r.values[f], c = typeof v === "number" ? num(v) : { ...text(v), ...(f.endsWith("_date") && v ? { date: v } : {}) }; return r.check[f] ? { ...c, mark: 1 } : c; }), text(Object.keys(FIELDS).filter((f) => r.check[f]).map((f) => FIELDS[f]).join(" / "))]);
+  const inv = all.map((r) => [text(r.name), ...Object.keys(FIELDS).map((f) => { const v = r.values[f], c = typeof v === "number" ? num(v) : { ...text(v), ...(/^\d{4}-\d\d-\d\d$/.test(v) ? { date: v } : {}) }; return r.check[f] ? { ...c, mark: 1 } : c; }), text(Object.keys(FIELDS).filter((f) => r.check[f]).map((f) => FIELDS[f]).join(" / "))]);
   const its = all.flatMap((r) => items(r).map((x) => [text(r.name), text(r.values.number), text(r.values.seller_name), text(x.description), num(x.quantity, { plain: true }), num(x.unit_price, { plain: true }), { ...num(x.amount), ...(r.fit ? {} : { mark: 1 }) }, text(r.values.currency), text(r.fit ? "" : T.ibad)]));
   download("invoices.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", lines.buildXlsx([{ name: T.inv, headers: [T.file, ...Object.values(FIELDS), T.tocheck], rows: inv }, { name: T.ino, headers: [T.file, FIELDS.number, FIELDS.seller_name, ...T.i, FIELDS.currency, T.tocheck], rows: its }]));
 };
 $("clear").onclick = () => { closePop(); turn++; rows.length = 0; $("rows").replaceChildren(); $("doc").replaceChildren(); current = null; document.body.classList.remove("has"); $("result").hidden = true; $("try").hidden = false; note(""); };
-$("forget").onclick = () => { templates = []; localStorage.removeItem(KEY); status("forgot"); };
+$("get").onclick = (e) => { if (e.target.tagName === "BUTTON") $("get").open = false; };
+addEventListener("click", (e) => { if (!$("get").contains(e.target)) $("get").open = false; });
+$("forget").onclick = () => { for (const f in FIELDS) if (f.startsWith("x:")) dropField(f); templates = []; localStorage.removeItem(KEY); status("forgot"); };
 $("file").onchange = (e) => { add(e.target.files); e.target.value = ""; };
 $("sample").onclick = async () => add(await Promise.all([1, 2, 3].map(async (n) => new File([await (await fetch(`samples/sample-${n}.pdf`)).blob()], `sample-${n}.pdf`, { type: "application/pdf" }))));
 addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.add("over"); });
@@ -279,12 +335,13 @@ function speak(l) { // мова сторінки
   if (!own) { document.title = $("h1").textContent = T.title; $("lead").textContent = T.lead; } own = false; // each page has its own title in the HTML
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = T[e.dataset.t]; }); document.querySelectorAll("[data-e]").forEach((e) => { e.textContent = T.e[e.dataset.e]; });
   $("steps").replaceChildren(...T.steps.map((s) => Object.assign(document.createElement("li"), { textContent: s }))); $("esc").setAttribute("aria-label", T.close);
-  $("head").innerHTML = [T.file, ...Object.values(FIELDS)].map((f) => `<th>${f}</th>`).join("");
+  head(); $("newf").placeholder = T.newf; $("newf").setAttribute("aria-label", T.newf);
   for (const a of $("langs").children) { a.lang === l ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); a.onclick = (e) => { if (rows.length) { e.preventDefault(); speak(a.lang); } }; } // with invoices open, switch in place: leaving would lose them
   if (state !== "reading") status(state); note(""); closePop();
   for (const r of rows) if (r.text) paint(r);
   if (current) { if (!current.text) $("doc").replaceChildren(T.e[current.error]); frames(); }
 }
+try { for (const n of JSON.parse(localStorage.getItem(OWN)) || []) FIELDS["x:" + n] = n; } catch { /* немає власних полів */ }
 speak(lang);
 // кілька ядер для фото: заголовки додає sw.js, тому на першому відвідуванні сторінка один раз перезавантажується
 // копія сторінки, яку браузер повернув з пам'яті недовантаженою, має завантажитись до кінця (pageshow нижче)

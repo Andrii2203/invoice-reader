@@ -28,14 +28,15 @@ def czytaj(tekst: str, szablony: list[dict]) -> dict:
     sz, _ = S.rozpoznaj(tekst, szablony[::-1], UST, KW)
     ze_szablonu = S.czytaj(tekst, sz, UST, KW, pewnosc) if sz else {}
     w = S.polacz(ze_szablonu, ogolne, pewnosc)
-    zolte = S.do_sprawdzenia(w, ze_szablonu, ogolne, pewnosc, POLA)
+    wlasne = [p for p, v in w.items() if p.startswith("x:") and v is not None]  # поля, які додала людина
+    zolte = S.do_sprawdzenia(w, ze_szablonu, ogolne, pewnosc, POLA + wlasne)
     for p in (sz or {}).get("puste", []):  # людина підтвердила, що цього поля на бланку немає
         if w.get(p) is None:
             zolte.pop(p, None)
     n, t, g = (w.get(p) for p in S.SUMY)
     if None not in (n, t, g) and abs(n + t - g) < 0.015:  # сходяться між собою, але документ цього не підтверджує
         zolte = {p: "niepewne" if z == "sumy się nie zgadzają" else z for p, z in zolte.items()}
-    return {"values": {p: w.get(p) for p in POLA}, "check": {p: POWODY[z] for p, z in zolte.items()}, "known": sz is not None, "invoice": bool(typ)}
+    return {"values": {p: w.get(p) for p in POLA + wlasne}, "check": {p: POWODY[z] for p, z in zolte.items()}, "known": sz is not None, "invoice": bool(typ)}
 
 
 def wartosc(pole: str, s: str):
@@ -43,6 +44,9 @@ def wartosc(pole: str, s: str):
     s = s.strip()
     if not s:
         return None
+    if pole.startswith("x:"):  # власне поле: дата зводиться до одного вигляду, решта як є
+        d = daty.normalizuj(s, UST).strip()
+        return d if S.DATA.fullmatch(d) else s
     if pole.startswith("total_"):
         x = S._dowolna(s)
         return {"bad": "amount"} if x is None or len(KW.findall(s)) > 1 else x
