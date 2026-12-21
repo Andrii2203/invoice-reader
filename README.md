@@ -7,13 +7,14 @@ Drop invoices as PDF or photo, get a table. It runs in the browser: files are no
 - Every value is framed on the invoice itself. Yellow frames need a check: fix one, or press Enter if it is right.
 - Value not found? Click it or draw around it on the page and say what it is.
 - A corrected invoice becomes a template: the next invoice with the same form is read the same way. Templates stay in your browser.
-- Export to CSV or JSON.
+- Line items (description, quantity, unit price, amount) are listed under the document, with a note whether they add up to the invoice amount.
+- Export to Excel (invoices and items on two sheets), CSV (invoices only) or JSON.
 
 No language model is used: rules and templates in Python, running through [Pyodide](https://pyodide.org). Photos and scans are first turned into text by a small recognition model (PaddleOCR), also inside the browser. It is loaded only with the first photo, 46 MB, and then kept.
 
 ## Limits
 
-- No line items.
+- Line items, on 164 held-out sample documents (759 rows): 97.8% of the amounts, 91.8% of the rows complete with description, quantity and price. Where the page says that the items add up, all amounts were right in 134 of 137 documents. The samples are mostly synthetic, in English and German; Polish tables were checked only on 3 made-up invoices.
 - Photos and scans are new. 24 held-out invoices turned into clean image-only scans: 198 of 203 fields correct (the same files as digital PDFs: 200). Photos of crumpled receipts were checked only on the 4 photos the rules were tuned on, so expect worse results on yours. About 2 to 3 seconds per page on a laptop, in the background.
 - Rules cover English, German, French, Dutch and Polish invoices. Other forms have to be corrected once.
 - Rules alone read 95% of fields correctly on 211 held-out documents (12 fields each). Almost all of them are synthetic or standard samples, 5 are real invoices, and on those the result was 63%.

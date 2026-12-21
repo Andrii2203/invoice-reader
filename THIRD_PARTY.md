@@ -10,6 +10,61 @@
 | ONNX Runtime Web 1.31.1 | MIT | https://github.com/microsoft/onnxruntime |
 | ppu-paddle-ocr 6.12.0 | MIT | https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr |
 | ppu-ocv 4.0.1 | MIT | https://github.com/PT-Perkasa-Pilar-Utama/ppu-ocv |
+| invoice-extractor, table parsing and Excel writer (commit 6907bfa), bundled in `pozycje.js` | MIT | https://github.com/renanbazinin/invoice-extractor |
+| bidi-js, bundled in `pozycje.js` | MIT | https://github.com/lojjic/bidi-js |
 | PP-OCRv6 small models (PaddleOCR) | Apache-2.0 | https://huggingface.co/snowfluke/ppu-paddle-ocr-models |
 
-In `foto/ppu` only the import paths were changed, so that everything loads from this site. The other files are unmodified. License texts are inside the `.whl` archives and in `foto/`.
+In `foto/ppu` only the import paths were changed, so that everything loads from this site. `pozycje.js` contains a changed copy of parts of invoice-extractor: Polish column names, several Excel sheets. The other files are unmodified. License texts are inside the `.whl` archives and in `foto/`.
+
+## invoice-extractor
+
+```
+MIT License
+
+Copyright (c) 2026 renanbazinin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## bidi-js
+
+```
+Copyright (c) 2021 Jason Johnston
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```

@@ -8,7 +8,7 @@ T = LANG[lang]; const FIELDS = { ...T.f }, why = (c) => T.r[c] || c;
 let state = "loading"; const status = (s, text) => { state = s; $("status").textContent = text ?? T[s]; };
 const note = (s, warn) => { $("note").textContent = s; $("note").className = warn ? "warn" : ""; };
 const rows = [];
-let templates = [], call, current;
+let templates = [], call, current, lines;
 const learned = () => { try { templates = JSON.parse(localStorage.getItem(KEY)) || []; } catch { templates = []; } }; learned();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(templates)); } catch { note(T.nosave, 1); } };
 const show = (f, v) => v == null ? "" : typeof v === "number" ? v.toFixed(2) : String(v);
@@ -76,7 +76,35 @@ function frames() {
   $("missing").replaceChildren(...(row?.photo && !row.text ? [T.e.busy] : rest.length ? [T.missing] : []), ...rest.map((f) => {
     const b = document.createElement("button"); b.type = "button"; b.dataset.f = f; b.textContent = FIELDS[f] + (row.values[f] == null ? "" : ": " + show(f, row.values[f])); b.onclick = () => edit(f); return b; }));
   $("tabs").replaceChildren(...rows.map((r) => { const b = document.createElement("button"), n = r.text ? todo(r).length : 0; b.type = "button"; b.textContent = r.name; b.className = r === row ? "on" : ""; if (n) { const k = document.createElement("b"); k.textContent = n; k.title = `${T.tocheck}: ${n}`; b.append(k); } b.onclick = () => select(r); return b; }));
+  drawItems();
 }
+
+// --- рядки товарів: сума рядків має дати нетто або брутто ---
+const fits = (row) => { const s = row.items.reduce((a, x) => a + (x.amount ?? NaN), 0); return !!row.items.length && ["total_net", "total_gross"].some((k) => typeof row.values[k] === "number" && Math.abs(s - row.values[k]) <= .011 + .002 * row.items.length); };
+function items(row) { // читаються, коли потрібні; виправлене людиною не перечитується
+  const key = `${row.values.total_net}|${row.values.total_gross}`; if (row.key === key) return row.items;
+  if (row.mine) row.fit = fits(row);
+  else { let r = { pozycje: [] }; try { r = lines.pozycje(row.pages, row.words, !!row.photo, row.values.total_net, row.values.total_gross); } catch (e) { console.warn(e); }
+    row.items = r.pozycje.map((x) => ({ description: x.opis ?? "", quantity: x.ilosc, unit_price: x.cena, amount: x.kwota, place: x.miejsce })); row.fit = !!r.zgodne; }
+  row.key = key; return row.items;
+}
+const COLS = ["description", "quantity", "unit_price", "amount"];
+const plain = (x) => x == null ? "" : typeof x === "string" ? x : String(x).replace(".", T.dec);
+const number = (s) => { s = s.replace(/[\s'’]/g, ""); const d = Math.max(s.lastIndexOf(","), s.lastIndexOf(".")); if (d >= 0) s = s.slice(0, d).replace(/[.,]/g, "") + "." + s.slice(d + 1); return s && /^-?\d*\.?\d*$/.test(s) && Number.isFinite(+s) ? +s : null; };
+function sumNote(row) { const n = row.items.length; $("sum").textContent = !n ? T.inone : row.fit ? T.iok : T.ibad; $("sum").className = n && !row.fit ? "warn" : ""; }
+function drawItems() {
+  const row = current; $("items").hidden = !row?.text || !lines; if ($("items").hidden) return;
+  items(row); sumNote(row); $("ihead").replaceChildren(...[...T.i, ""].map((t) => Object.assign(document.createElement("th"), { textContent: t })));
+  $("irows").replaceChildren(...row.items.map((it, n) => {
+    const tr = document.createElement("tr"), x = document.createElement("button"); x.type = "button"; x.className = "quiet x"; x.textContent = "×"; x.title = T.idel; x.setAttribute("aria-label", `${T.idel}: ${it.description}`);
+    x.onclick = () => { row.items.splice(n, 1); row.mine = true; row.fit = fits(row); drawItems(); };
+    for (const [k, c] of COLS.entries()) { const td = tr.insertCell(), i = document.createElement("input"); if (k) td.className = "num"; i.spellcheck = false; i.setAttribute("aria-label", `${T.i[k]} ${n + 1}`);
+      const text = () => c === "amount" && it.amount != null ? money(it.amount) : plain(it[c]); i.value = text(); i.onfocus = () => point(it.place);
+      i.onchange = () => { it[c] = k ? number(i.value) : i.value.trim(); i.value = text(); row.mine = true; row.fit = fits(row); sumNote(row); }; td.append(i); }
+    tr.insertCell().append(x); return tr; }));
+}
+function point(b) { document.querySelectorAll(".sel").forEach((e) => e.remove()); if (!b || !pages[b[0]]) return; const s = document.createElement("div"); s.className = "sel"; put(s, b.slice(1)); pages[b[0]].append(s); }
+$("iadd").onclick = () => { current.items.push({ description: "", quantity: null, unit_price: null, amount: null }); current.mine = true; current.fit = fits(current); drawItems(); $("irows").lastChild.querySelector("input").focus(); };
 function closePop() { $("pop").hidden = true; editing = null; picked = null; document.querySelectorAll(".sel").forEach((e) => e.remove()); document.querySelectorAll(".on:is(.box,#missing button)").forEach((e) => e.classList.remove("on")); }
 function place(el) {
   const a = el.getBoundingClientRect(), z = $("result").getBoundingClientRect(), p = $("pop"); p.hidden = false;
@@ -197,7 +225,7 @@ function photo(row, canvases) {
       }));
       const r = call("zdjecie", out); if (r.text.trim().length < 20) throw "blur";
       if (!rows.includes(row)) return;
-      Object.assign(row, { text: r.text, words: r.words, ms: out.reduce((a, x) => a + x.ms, 0), threads: out[0].threads }); row.tr.deleteCell(1); fill(row); if (current === row) drawPhoto(row); else frames();
+      Object.assign(row, { text: r.text, words: r.words, pages: r.pages, ms: out.reduce((a, x) => a + x.ms, 0), threads: out[0].threads }); row.tr.deleteCell(1); fill(row); if (current === row) drawPhoto(row); else frames();
     } catch (e) { console.warn(e); row.photo = null; row.error = e === "blur" ? e : "eyes"; const c = row.tr.cells[1]; c.dataset.e = row.error; c.textContent = T.e[row.error]; if (current === row) { current = null; select(row); } }
   });
 }
@@ -220,6 +248,7 @@ async function add(files) {
     py.FS.writeFile("/tmp/a.pdf", new Uint8Array(await f.arrayBuffer()));
     const r = call("otworz", "/tmp/a.pdf"), row = addRow(f, r.error === "scan" ? {} : r); first ??= row;
     if (r.error === "scan") { turn++; ready = null; const d = call("pokaz", "/tmp/a.pdf"); current = current === row ? null : current; photo(row, d.pages.slice(0, 5).map((_, n) => raster(n, 2000))); }
+    else if (r.text) { turn++; ready = null; const d = call("pokaz", "/tmp/a.pdf"); row.words = d.words; row.pages = d.pages; }
     py.FS.unlink("/tmp/a.pdf");
   }
   for (const f of files) if (!pdf(f)) { const image = /^image\//.test(f.type) || /\.(jpe?g|png|heic|webp)$/i.test(f.name), row = addRow(f, image ? {} : { error: "type" }); first ??= row; if (image) await openPhoto(row); }
@@ -234,7 +263,13 @@ const good = () => rows.filter((r) => r.text);
 const cell = (s) => { s = /^[=+\-@\t\r]/.test(s) && !/^-?\d+([.,]\d+)?$/.test(s) ? "'" + s : s; return s.includes(T.sep) || /["\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; };
 $("csv").onclick = () => download("invoices.csv", "text/csv", "\ufeff" + [[T.file, ...Object.values(FIELDS), T.tocheck], ...good().map((r) => [r.name, ...Object.keys(FIELDS).map((f) => typeof r.values[f] === "number" ? money(r.values[f]) : show(f, r.values[f])),
   Object.keys(FIELDS).filter((f) => r.check[f]).map((f) => FIELDS[f]).join(" / ")])].map((r) => r.map(cell).join(T.sep)).join("\r\n"));
-$("json").onclick = () => download("invoices.json", "application/json", JSON.stringify(good().map((r) => ({ file: r.name, ...r.values, to_check: Object.keys(FIELDS).filter((f) => r.check[f]) })), null, 2));
+$("json").onclick = () => download("invoices.json", "application/json", JSON.stringify(good().map((r) => ({ file: r.name, ...r.values, items: items(r).map(({ place, ...x }) => x), items_add_up: r.fit, to_check: Object.keys(FIELDS).filter((f) => r.check[f]) })), null, 2));
+$("xlsx").onclick = () => {
+  const text = (s) => ({ text: String(s ?? "") }), num = (x, o) => x == null ? { text: "" } : { text: plain(x), number: x, ...o }, all = good();
+  const inv = all.map((r) => [text(r.name), ...Object.keys(FIELDS).map((f) => { const v = r.values[f], c = typeof v === "number" ? num(v) : { ...text(v), ...(f.endsWith("_date") && v ? { date: v } : {}) }; return r.check[f] ? { ...c, mark: 1 } : c; }), text(Object.keys(FIELDS).filter((f) => r.check[f]).map((f) => FIELDS[f]).join(" / "))]);
+  const its = all.flatMap((r) => items(r).map((x) => [text(r.name), text(r.values.number), text(r.values.seller_name), text(x.description), num(x.quantity, { plain: true }), num(x.unit_price, { plain: true }), { ...num(x.amount), ...(r.fit ? {} : { mark: 1 }) }, text(r.values.currency), text(r.fit ? "" : T.ibad)]));
+  download("invoices.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", lines.buildXlsx([{ name: T.inv, headers: [T.file, ...Object.values(FIELDS), T.tocheck], rows: inv }, { name: T.ino, headers: [T.file, FIELDS.number, FIELDS.seller_name, ...T.i, FIELDS.currency, T.tocheck], rows: its }]));
+};
 $("clear").onclick = () => { closePop(); turn++; rows.length = 0; $("rows").replaceChildren(); $("doc").replaceChildren(); current = null; document.body.classList.remove("has"); $("result").hidden = true; $("try").hidden = false; note(""); };
 $("forget").onclick = () => { templates = []; localStorage.removeItem(KEY); status("forgot"); };
 $("file").onchange = (e) => { add(e.target.files); e.target.value = ""; };
@@ -269,6 +304,7 @@ try {
   const js = py.runPython("import sys; sys.path.insert(0, '/app'); import most; most.js");
   const raw = (f, ...a) => JSON.parse(js(f, ...a.map((x) => JSON.stringify(x ?? null))));
   call = (f, ...a) => raw(f, ...a, ...(f === "obraz" ? ["/tmp/p.raw"] : []));
+  lines = await import("./pozycje.js");
   status("ready"); $("sample").disabled = false;
   // хто вже читав фото, тому читач запускається наперед; решті 46 МБ без потреби не вантажимо
   if (self.caches) caches.open("photo-reader-1").then((c) => c.keys()).then((k) => { if (k.length > 3) { open(); eyes.postMessage({}); } }).catch(() => {});
