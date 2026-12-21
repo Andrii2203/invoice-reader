@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>Factuur scannen met gratis OCR: van scan naar Excel</title>
+<meta name="description" content="Gratis OCR voor facturen: een scan of foto wordt een rij in Excel met factuurregels. De tekst wordt in je browser herkend, de foto wordt niet geüpload.">
+<link rel="canonical" href="https://andrii2203.github.io/invoice-reader/nl/factuur-ocr/">
+<link rel="alternate" hreflang="en" href="https://andrii2203.github.io/invoice-reader/invoice-ocr/">
+<link rel="alternate" hreflang="pl" href="https://andrii2203.github.io/invoice-reader/pl/ocr-faktur/">
+<link rel="alternate" hreflang="de" href="https://andrii2203.github.io/invoice-reader/de/rechnung-ocr/">
+<link rel="alternate" hreflang="fr" href="https://andrii2203.github.io/invoice-reader/fr/ocr-facture/">
+<link rel="alternate" hreflang="nl" href="https://andrii2203.github.io/invoice-reader/nl/factuur-ocr/">
+<link rel="alternate" hreflang="x-default" href="https://andrii2203.github.io/invoice-reader/invoice-ocr/">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:title" content="Factuur scannen met gratis OCR: van scan naar Excel"><meta property="og:description" content="Gratis OCR voor facturen: een scan of foto wordt een rij in Excel met factuurregels. De tekst wordt in je browser herkend, de foto wordt niet geüpload."><meta property="og:url" content="https://andrii2203.github.io/invoice-reader/nl/factuur-ocr/"><meta property="og:locale" content="nl_NL">
+<meta property="og:image" content="https://andrii2203.github.io/invoice-reader/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://andrii2203.github.io/invoice-reader/nl/factuur-ocr/#app", "name": "Factuur scannen met gratis OCR in je browser", "url": "https://andrii2203.github.io/invoice-reader/nl/factuur-ocr/", "description": "Gratis OCR voor facturen: een scan of foto wordt een rij in Excel met factuurregels. De tekst wordt in je browser herkend, de foto wordt niet geüpload.", "inLanguage": "nl", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript and WebAssembly", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "image": "https://andrii2203.github.io/invoice-reader/og.png", "sameAs": "https://github.com/Andrii2203/invoice-reader", "dateModified": "2026-12-21"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Gaat mijn scan naar een OCR-dienst?", "acceptedAnswer": {"@type": "Answer", "text": "Nee. Het model wordt in je browser geladen en werkt daar."}}, {"@type": "Question", "name": "Welke bestanden werken?", "acceptedAnswer": {"@type": "Answer", "text": "PDF, JPG en PNG. Andere formaten werken als je browser ze kan openen."}}, {"@type": "Question", "name": "Wat als een cijfer verkeerd is gelezen?", "acceptedAnswer": {"@type": "Answer", "text": "Klik op het kader en typ de juiste waarde. De pagina controleert ook of netto plus btw het totaal geeft."}}, {"@type": "Question", "name": "Gebruikt dit ChatGPT?", "acceptedAnswer": {"@type": "Answer", "text": "Nee. Een klein model (PaddleOCR) leest de foto en vaste regels vinden de velden."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PDF-factuur omzetten naar Excel", "item": "https://andrii2203.github.io/invoice-reader/nl/"}, {"@type": "ListItem", "position": 2, "name": "Factuur scannen met OCR", "item": "https://andrii2203.github.io/invoice-reader/nl/factuur-ocr/"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><nav id="langs"><a href="invoice-ocr/" lang="en">English</a><a href="pl/ocr-faktur/" lang="pl">Polski</a><a href="de/rechnung-ocr/" lang="de">Deutsch</a><a href="fr/ocr-facture/" lang="fr">Français</a><a href="nl/factuur-ocr/" lang="nl" aria-current=true>Nederlands</a></nav><h1 id="h1">Factuur scannen met gratis OCR in je browser</h1>
+<p id="lead">Sleep een scan of foto van een factuur naar het vak en krijg de gegevens als tabel. De foto blijft op je apparaat.</p><ol id="steps"><li>Voeg facturen toe, PDF of foto</li><li>Controleer de gele cellen</li><li>Download de tabel</li></ol></header>
+<label id="drop"><input id="file" type="file" accept=".pdf,application/pdf,image/*" multiple>
+<b data-t="drop">Sleep facturen hierheen</b> <span data-t="choose">of klik om te kiezen</span><span id="status" role="status">De lezer wordt geladen (ongeveer 10 MB, alleen de eerste keer)…</span></label>
+<p id="try"><button id="sample" disabled data-t="sample">Probeer het met 3 voorbeeldfacturen</button></p>
+<section id="result" hidden>
+<nav id="tabs" aria-label="Invoices"></nav>
+<p class="hint"><mark data-t="yellow">Geel</mark><span data-t="hint"> = graag controleren. Klik op een kader om te verbeteren, of druk op Enter als het klopt. Je kunt ook een kader om een tekst trekken. Volgende facturen met dezelfde opmaak gaan dan vanzelf goed.</span></p>
+<div id="bar"><button id="all"></button> <button id="next"></button> <span id="note" role="status"></span></div>
+<div id="work">
+<div id="doc"></div>
+<div id="side">
+<div id="fields"></div>
+<form id="addf"><input id="newf" autocomplete="off" maxlength="40"><button class="quiet" data-t="add">Toevoegen</button></form>
+<p id="missing" hidden data-t="missing">— = niet gevonden op de pagina. Klik op de naam en dan op de plek.</p>
+<div id="items" hidden><h2><span data-t="items">Factuurregels</span> <small id="sum" role="status"></small></h2><div class="wrap"><table><thead><tr id="ihead"></tr></thead><tbody id="irows"></tbody></table></div><button id="iadd" class="quiet" data-t="iadd">Rij toevoegen</button></div>
+</div>
+</div>
+<form id="pop" hidden><label for="val" id="lab"></label><input id="val" autocomplete="off" spellcheck="false"><button id="ok">OK</button><button type="button" id="esc" class="quiet">×</button><div id="pick"></div></form>
+<div id="allh"><h2 data-t="all_h">Alle facturen</h2><details id="get"><summary data-t="get">Downloaden</summary><div><button id="xlsx">Excel (.xlsx)</button><button id="csv">CSV</button><button id="json">JSON</button></div></details><button id="clear" class="quiet" data-t="clear">Tabel leegmaken</button></div>
+<div class="wrap" id="allt"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<main id="more"><p><a href="nl/">PDF-factuur omzetten naar Excel</a> › Factuur scannen met OCR</p><h2>Zo scan je een factuur naar Excel</h2><ol><li>Maak een foto recht van boven bij goed licht, of scan de factuur als PDF, JPG of PNG.</li><li>Sleep het bestand naar het vak hierboven. Bij de eerste foto laadt de pagina de tekstlezer, 46 MB. Daarna blijft die in je browser.</li><li>Vergelijk de gele waarden met de foto, klik op ‘Downloaden’ en kies Excel.</li></ol><h2>Hoe goed het leest</h2><p>We hebben 24 apart gehouden facturen omgezet in plaatjes. Van de 203 velden waren er 198 goed, tegen 200 bij dezelfde bestanden als digitale PDF. Dat waren nette scans. Foto’s zijn lastiger, daarvan hebben we er maar een paar gecontroleerd.</p><h2>Scan of digitale PDF?</h2><p>Probeer de tekst in de PDF te selecteren. Lukt dat, dan is OCR niet nodig. De pagina ziet dat zelf. E-facturen in XML (UBL) opent ze niet, want daar staan de gegevens al in vaste velden.</p><h2>Vragen</h2><h3>Gaat mijn scan naar een OCR-dienst?</h3><p>Nee. Het model wordt in je browser geladen en werkt daar.</p><h3>Welke bestanden werken?</h3><p>PDF, JPG en PNG. Andere formaten werken als je browser ze kan openen.</p><h3>Wat als een cijfer verkeerd is gelezen?</h3><p>Klik op het kader en typ de juiste waarde. De pagina controleert ook of netto plus btw het totaal geeft.</p><h3>Gebruikt dit ChatGPT?</h3><p>Nee. Een klein model (PaddleOCR) leest de foto en vaste regels vinden de velden.</p><h2>Meer pagina’s</h2><ul><li><a href="nl/" lang="nl">PDF-factuur omzetten naar Excel</a></li><li><a href="nl/factuurgegevens-uit-pdf/" lang="nl">Gegevens uit een factuur halen</a></li><li><a href="nl/kassabon-naar-excel/" lang="nl">Kassabon naar Excel</a></li><li><a href="nl/meerdere-facturen-naar-excel/" lang="nl">Meerdere facturen in één Excel-bestand</a></li><li><a href="nl/factuur-naar-excel-vergelijking/" lang="nl">6 manieren om een factuur in Excel te zetten</a></li><li><a href="nl/nauwkeurigheid/" lang="nl">Nauwkeurigheid: testresultaten</a></li><li><a href="nl/zonder-upload/" lang="nl">Zonder upload</a></li><li><a href="nl/factuurvelden/" lang="nl">Wat de velden op een factuur betekenen</a></li></ul></main>
+<footer>
+<p data-t="foot1">Leest facturen in het Nederlands, Engels, Duits, Frans en Pools. Foto’s en scans zijn nieuw en worden minder goed gelezen dan digitale PDF’s. Er worden fouten gemaakt, ook in cellen die niet geel zijn, dus controleer alles voordat je betaalt of boekt.</p>
+<p><span data-t="foot2">Wat de pagina leert, ook namen van verkopers en rekeningnummers, blijft in deze browser.</span> <button id="forget" class="quiet" data-t="forget">Alles vergeten</button></p>
+<p><span data-t="wrong">Iets verkeerd gelezen?</span> <a href="https://github.com/Andrii2203/invoice-reader/issues/new" data-t="tell">Laat het me weten</a><span data-t="foot3">, maar voeg geen echte facturen toe: meldingen zijn openbaar.</span> <a href="https://github.com/Andrii2203/invoice-reader" data-t="src">Broncode</a></p>
+</footer>
+<script type="module" src="app.js"></script>
+</body></html>

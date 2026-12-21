@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>Gegevens uit PDF-facturen halen naar Excel of CSV</title>
+<meta name="description" content="Haal gratis gegevens uit PDF-facturen: nummer, datums, btw-nummer, IBAN, bedragen en factuurregels. Export naar Excel, CSV of JSON, zonder upload.">
+<link rel="canonical" href="https://andrii2203.github.io/invoice-reader/nl/factuurgegevens-uit-pdf/">
+<link rel="alternate" hreflang="en" href="https://andrii2203.github.io/invoice-reader/extract-invoice-data/">
+<link rel="alternate" hreflang="pl" href="https://andrii2203.github.io/invoice-reader/pl/odczyt-danych-z-faktury/">
+<link rel="alternate" hreflang="de" href="https://andrii2203.github.io/invoice-reader/de/rechnungen-auslesen/">
+<link rel="alternate" hreflang="fr" href="https://andrii2203.github.io/invoice-reader/fr/extraire-donnees-facture/">
+<link rel="alternate" hreflang="nl" href="https://andrii2203.github.io/invoice-reader/nl/factuurgegevens-uit-pdf/">
+<link rel="alternate" hreflang="x-default" href="https://andrii2203.github.io/invoice-reader/extract-invoice-data/">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:title" content="Gegevens uit PDF-facturen halen naar Excel of CSV"><meta property="og:description" content="Haal gratis gegevens uit PDF-facturen: nummer, datums, btw-nummer, IBAN, bedragen en factuurregels. Export naar Excel, CSV of JSON, zonder upload."><meta property="og:url" content="https://andrii2203.github.io/invoice-reader/nl/factuurgegevens-uit-pdf/"><meta property="og:locale" content="nl_NL">
+<meta property="og:image" content="https://andrii2203.github.io/invoice-reader/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://andrii2203.github.io/invoice-reader/nl/factuurgegevens-uit-pdf/#app", "name": "Gegevens uit PDF-facturen halen naar Excel, CSV of JSON", "url": "https://andrii2203.github.io/invoice-reader/nl/factuurgegevens-uit-pdf/", "description": "Haal gratis gegevens uit PDF-facturen: nummer, datums, btw-nummer, IBAN, bedragen en factuurregels. Export naar Excel, CSV of JSON, zonder upload.", "inLanguage": "nl", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript and WebAssembly", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "image": "https://andrii2203.github.io/invoice-reader/og.png", "sameAs": "https://github.com/Andrii2203/invoice-reader", "dateModified": "2026-12-21"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Kan ik meerdere facturen tegelijk doen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, zie <a href=\"https://andrii2203.github.io/invoice-reader/nl/meerdere-facturen-naar-excel/\">meerdere facturen in één Excel-bestand<\/a>."}}, {"@type": "Question", "name": "Is er een koppeling met mijn boekhoudprogramma?", "acceptedAnswer": {"@type": "Answer", "text": "Nee. Je krijgt Excel, CSV of JSON en koppelt de kolommen zelf bij het importeren."}}, {"@type": "Question", "name": "Is er een API?", "acceptedAnswer": {"@type": "Answer", "text": "Nee, alleen deze pagina. De code staat openbaar op <a href=\"https://github.com/Andrii2203/invoice-reader\">GitHub<\/a>."}}, {"@type": "Question", "name": "Waar worden de gegevens bewaard?", "acceptedAnswer": {"@type": "Answer", "text": "Alleen in je browser. Met één knop wis je alles wat de pagina heeft onthouden."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PDF-factuur omzetten naar Excel", "item": "https://andrii2203.github.io/invoice-reader/nl/"}, {"@type": "ListItem", "position": 2, "name": "Gegevens uit een factuur halen", "item": "https://andrii2203.github.io/invoice-reader/nl/factuurgegevens-uit-pdf/"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><nav id="langs"><a href="extract-invoice-data/" lang="en">English</a><a href="pl/odczyt-danych-z-faktury/" lang="pl">Polski</a><a href="de/rechnungen-auslesen/" lang="de">Deutsch</a><a href="fr/extraire-donnees-facture/" lang="fr">Français</a><a href="nl/factuurgegevens-uit-pdf/" lang="nl" aria-current=true>Nederlands</a></nav><h1 id="h1">Gegevens uit PDF-facturen halen naar Excel, CSV of JSON</h1>
+<p id="lead">Sleep facturen naar het vak en krijg 12 velden plus de factuurregels. Alles gebeurt in deze browser.</p><ol id="steps"><li>Voeg facturen toe, PDF of foto</li><li>Controleer de gele cellen</li><li>Download de tabel</li></ol></header>
+<label id="drop"><input id="file" type="file" accept=".pdf,application/pdf,image/*" multiple>
+<b data-t="drop">Sleep facturen hierheen</b> <span data-t="choose">of klik om te kiezen</span><span id="status" role="status">De lezer wordt geladen (ongeveer 10 MB, alleen de eerste keer)…</span></label>
+<p id="try"><button id="sample" disabled data-t="sample">Probeer het met 3 voorbeeldfacturen</button></p>
+<section id="result" hidden>
+<nav id="tabs" aria-label="Invoices"></nav>
+<p class="hint"><mark data-t="yellow">Geel</mark><span data-t="hint"> = graag controleren. Klik op een kader om te verbeteren, of druk op Enter als het klopt. Je kunt ook een kader om een tekst trekken. Volgende facturen met dezelfde opmaak gaan dan vanzelf goed.</span></p>
+<div id="bar"><button id="all"></button> <button id="next"></button> <span id="note" role="status"></span></div>
+<div id="work">
+<div id="doc"></div>
+<div id="side">
+<div id="fields"></div>
+<form id="addf"><input id="newf" autocomplete="off" maxlength="40"><button class="quiet" data-t="add">Toevoegen</button></form>
+<p id="missing" hidden data-t="missing">— = niet gevonden op de pagina. Klik op de naam en dan op de plek.</p>
+<div id="items" hidden><h2><span data-t="items">Factuurregels</span> <small id="sum" role="status"></small></h2><div class="wrap"><table><thead><tr id="ihead"></tr></thead><tbody id="irows"></tbody></table></div><button id="iadd" class="quiet" data-t="iadd">Rij toevoegen</button></div>
+</div>
+</div>
+<form id="pop" hidden><label for="val" id="lab"></label><input id="val" autocomplete="off" spellcheck="false"><button id="ok">OK</button><button type="button" id="esc" class="quiet">×</button><div id="pick"></div></form>
+<div id="allh"><h2 data-t="all_h">Alle facturen</h2><details id="get"><summary data-t="get">Downloaden</summary><div><button id="xlsx">Excel (.xlsx)</button><button id="csv">CSV</button><button id="json">JSON</button></div></details><button id="clear" class="quiet" data-t="clear">Tabel leegmaken</button></div>
+<div class="wrap" id="allt"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<main id="more"><p><a href="nl/">PDF-factuur omzetten naar Excel</a> › Gegevens uit een factuur halen</p><h2>Welke gegevens je krijgt</h2><p>Van de factuur: nummer, factuurdatum, vervaldatum, verkoper, btw-nummer van de verkoper, koper, btw-nummer van de koper, IBAN, valuta, netto, btw en totaal. Van elke regel: omschrijving, aantal, prijs en bedrag.</p><p>Mis je iets, bijvoorbeeld het ordernummer? Selecteer de tekst op de factuur en maak een eigen veld. Op volgende facturen met dezelfde opmaak wordt het ook gezocht.</p><h2>Welk formaat kies je</h2><div class="wrap tx"><table><thead><tr><th>Formaat</th><th>Inhoud</th><th>Handig voor</th></tr></thead><tbody><tr><td>Excel</td><td>Een blad met facturen, een blad met regels</td><td>Lijsten, sommen, filters</td></tr><tr><td>CSV</td><td>Alleen facturen, met puntkomma en decimale komma</td><td>Import in een ander programma</td></tr><tr><td>JSON</td><td>Facturen met regels en velden om te controleren</td><td>Je eigen script</td></tr></tbody></table></div><h2>Hoe het resultaat wordt gecontroleerd</h2><p>Netto plus btw moet het totaal geven, en de regels moeten samen bij de factuur passen. Onzekere waarden zijn geel. Een kader laat zien waar een waarde staat. De <a href="nl/nauwkeurigheid/">gemeten nauwkeurigheid</a> is openbaar.</p><h2>Vragen</h2><h3>Kan ik meerdere facturen tegelijk doen?</h3><p>Ja, zie <a href="nl/meerdere-facturen-naar-excel/">meerdere facturen in één Excel-bestand</a>.</p><h3>Is er een koppeling met mijn boekhoudprogramma?</h3><p>Nee. Je krijgt Excel, CSV of JSON en koppelt de kolommen zelf bij het importeren.</p><h3>Is er een API?</h3><p>Nee, alleen deze pagina. De code staat openbaar op <a href="https://github.com/Andrii2203/invoice-reader">GitHub</a>.</p><h3>Waar worden de gegevens bewaard?</h3><p>Alleen in je browser. Met één knop wis je alles wat de pagina heeft onthouden.</p><h2>Meer pagina’s</h2><ul><li><a href="nl/" lang="nl">PDF-factuur omzetten naar Excel</a></li><li><a href="nl/factuur-ocr/" lang="nl">Factuur scannen met OCR</a></li><li><a href="nl/kassabon-naar-excel/" lang="nl">Kassabon naar Excel</a></li><li><a href="nl/meerdere-facturen-naar-excel/" lang="nl">Meerdere facturen in één Excel-bestand</a></li><li><a href="nl/factuur-naar-excel-vergelijking/" lang="nl">6 manieren om een factuur in Excel te zetten</a></li><li><a href="nl/nauwkeurigheid/" lang="nl">Nauwkeurigheid: testresultaten</a></li><li><a href="nl/zonder-upload/" lang="nl">Zonder upload</a></li><li><a href="nl/factuurvelden/" lang="nl">Wat de velden op een factuur betekenen</a></li></ul></main>
+<footer>
+<p data-t="foot1">Leest facturen in het Nederlands, Engels, Duits, Frans en Pools. Foto’s en scans zijn nieuw en worden minder goed gelezen dan digitale PDF’s. Er worden fouten gemaakt, ook in cellen die niet geel zijn, dus controleer alles voordat je betaalt of boekt.</p>
+<p><span data-t="foot2">Wat de pagina leert, ook namen van verkopers en rekeningnummers, blijft in deze browser.</span> <button id="forget" class="quiet" data-t="forget">Alles vergeten</button></p>
+<p><span data-t="wrong">Iets verkeerd gelezen?</span> <a href="https://github.com/Andrii2203/invoice-reader/issues/new" data-t="tell">Laat het me weten</a><span data-t="foot3">, maar voeg geen echte facturen toe: meldingen zijn openbaar.</span> <a href="https://github.com/Andrii2203/invoice-reader" data-t="src">Broncode</a></p>
+</footer>
+<script type="module" src="app.js"></script>
+</body></html>

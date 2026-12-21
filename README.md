@@ -4,7 +4,9 @@ Convert PDF invoices, scans and photos to Excel, CSV or JSON, with line items. I
 
 **Open it: https://andrii2203.github.io/invoice-reader/**
 
-Also in [Polski](https://andrii2203.github.io/invoice-reader/pl/), [Deutsch](https://andrii2203.github.io/invoice-reader/de/), [Français](https://andrii2203.github.io/invoice-reader/fr/), [Nederlands](https://andrii2203.github.io/invoice-reader/nl/). More: [invoice OCR](https://andrii2203.github.io/invoice-reader/invoice-ocr/), [extracting invoice data](https://andrii2203.github.io/invoice-reader/extract-invoice-data/).
+Also in [Polski](https://andrii2203.github.io/invoice-reader/pl/), [Deutsch](https://andrii2203.github.io/invoice-reader/de/), [Français](https://andrii2203.github.io/invoice-reader/fr/), [Nederlands](https://andrii2203.github.io/invoice-reader/nl/).
+
+Guides: [Invoice OCR for scans and photos](https://andrii2203.github.io/invoice-reader/invoice-ocr/), [Extract invoice data and line items](https://andrii2203.github.io/invoice-reader/extract-invoice-data/), [Receipt to Excel](https://andrii2203.github.io/invoice-reader/receipt-to-excel/), [Many invoices into one Excel file](https://andrii2203.github.io/invoice-reader/multiple-invoices-to-excel/), [6 ways to get an invoice into Excel](https://andrii2203.github.io/invoice-reader/ways-to-convert-invoice-to-excel/), [Accuracy test results](https://andrii2203.github.io/invoice-reader/accuracy/), [Without uploading files](https://andrii2203.github.io/invoice-reader/invoice-reader-without-upload/), [What the fields on an invoice mean](https://andrii2203.github.io/invoice-reader/invoice-fields/). Test results as [CSV](https://andrii2203.github.io/invoice-reader/accuracy.csv).
 
 ![Sample invoice with a frame around every value that was read](preview.png)
 

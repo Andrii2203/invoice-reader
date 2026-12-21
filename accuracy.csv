@@ -1,0 +1,12 @@
+test,sample,size,right_percent,right_count
+header fields,all held-out invoices (digital PDF),211 invoices x 12 fields,95.4,
+header fields,bks-lab/xrechnung-invoice-fields,part of the 211,98.1,
+header fields,jngb-labs InvoiceBenchmark,part of the 211,97.3,
+header fields,drew-ipp invoice-extraction-benchmark (CC BY 4.0),part of the 211,95.8,
+header fields,ZUGFeRD corpus,part of the 211,87.1,
+header fields,invoice2data (real invoices),5 invoices,63.0,
+invoices without a mistake,all held-out invoices,211 invoices,78,165
+line item amounts,held-out invoices with items,164 invoices / 759 rows,97.8,
+complete line item rows,held-out invoices with items,164 invoices / 759 rows,91.8,
+header fields,clean image-only scans,24 invoices / 203 fields,97.5,198
+header fields,the same 24 as digital PDF,24 invoices / 203 fields,98.5,200

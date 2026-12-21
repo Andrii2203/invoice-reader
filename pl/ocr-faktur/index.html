@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>Darmowe OCR faktur online: skan faktury do Excela</title>
+<meta name="description" content="Darmowe OCR faktur po polsku. Skan lub zdjęcie faktury zamienia się w wiersz Excela z pozycjami. Działa w przeglądarce, obrazu nikt nie wysyła.">
+<link rel="canonical" href="https://andrii2203.github.io/invoice-reader/pl/ocr-faktur/">
+<link rel="alternate" hreflang="en" href="https://andrii2203.github.io/invoice-reader/invoice-ocr/">
+<link rel="alternate" hreflang="pl" href="https://andrii2203.github.io/invoice-reader/pl/ocr-faktur/">
+<link rel="alternate" hreflang="de" href="https://andrii2203.github.io/invoice-reader/de/rechnung-ocr/">
+<link rel="alternate" hreflang="fr" href="https://andrii2203.github.io/invoice-reader/fr/ocr-facture/">
+<link rel="alternate" hreflang="nl" href="https://andrii2203.github.io/invoice-reader/nl/factuur-ocr/">
+<link rel="alternate" hreflang="x-default" href="https://andrii2203.github.io/invoice-reader/invoice-ocr/">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:title" content="Darmowe OCR faktur online: skan faktury do Excela"><meta property="og:description" content="Darmowe OCR faktur po polsku. Skan lub zdjęcie faktury zamienia się w wiersz Excela z pozycjami. Działa w przeglądarce, obrazu nikt nie wysyła."><meta property="og:url" content="https://andrii2203.github.io/invoice-reader/pl/ocr-faktur/"><meta property="og:locale" content="pl_PL">
+<meta property="og:image" content="https://andrii2203.github.io/invoice-reader/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://andrii2203.github.io/invoice-reader/pl/ocr-faktur/#app", "name": "Darmowe OCR faktur: ze skanu do Excela", "url": "https://andrii2203.github.io/invoice-reader/pl/ocr-faktur/", "description": "Darmowe OCR faktur po polsku. Skan lub zdjęcie faktury zamienia się w wiersz Excela z pozycjami. Działa w przeglądarce, obrazu nikt nie wysyła.", "inLanguage": "pl", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript and WebAssembly", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "image": "https://andrii2203.github.io/invoice-reader/og.png", "sameAs": "https://github.com/Andrii2203/invoice-reader", "dateModified": "2026-12-21"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Czy skan trafia do jakiejś usługi OCR?", "acceptedAnswer": {"@type": "Answer", "text": "Nie. Model rozpoznawania pobiera się do przeglądarki i działa u Ciebie."}}, {"@type": "Question", "name": "Jakie pliki działają?", "acceptedAnswer": {"@type": "Answer", "text": "PDF, JPG i PNG. Inne formaty działają, jeśli otwiera je Twoja przeglądarka."}}, {"@type": "Question", "name": "Czy to korzysta z ChatGPT?", "acceptedAnswer": {"@type": "Answer", "text": "Nie. Obraz czyta mały model PaddleOCR, a pola znajdują stałe reguły."}}, {"@type": "Question", "name": "Co zrobić, gdy OCR pomyli cyfrę?", "acceptedAnswer": {"@type": "Answer", "text": "Kliknij ramkę na fakturze i wpisz poprawną wartość. Strona sprawdza też, czy netto plus VAT daje brutto i czy pozycje się sumują."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Faktura PDF na Excel", "item": "https://andrii2203.github.io/invoice-reader/pl/"}, {"@type": "ListItem", "position": 2, "name": "OCR faktur: skany i zdjęcia", "item": "https://andrii2203.github.io/invoice-reader/pl/ocr-faktur/"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><nav id="langs"><a href="invoice-ocr/" lang="en">English</a><a href="pl/ocr-faktur/" lang="pl" aria-current=true>Polski</a><a href="de/rechnung-ocr/" lang="de">Deutsch</a><a href="fr/ocr-facture/" lang="fr">Français</a><a href="nl/factuur-ocr/" lang="nl">Nederlands</a></nav><h1 id="h1">Darmowe OCR faktur: ze skanu do Excela</h1>
+<p id="lead">Upuść skan lub zdjęcie faktury i odbierz dane w tabeli. Tekst rozpoznaje ta przeglądarka, więc obraz nie jest nigdzie wysyłany.</p><ol id="steps"><li>Dodaj faktury, PDF lub zdjęcie</li><li>Sprawdź żółte pola</li><li>Pobierz tabelę</li></ol></header>
+<label id="drop"><input id="file" type="file" accept=".pdf,application/pdf,image/*" multiple>
+<b data-t="drop">Upuść tutaj faktury</b> <span data-t="choose">lub kliknij, aby wybrać</span><span id="status" role="status">Ładuję czytnik (około 10 MB, tylko za pierwszym razem)…</span></label>
+<p id="try"><button id="sample" disabled data-t="sample">Wypróbuj na 3 przykładowych fakturach</button></p>
+<section id="result" hidden>
+<nav id="tabs" aria-label="Invoices"></nav>
+<p class="hint"><mark data-t="yellow">Żółte</mark><span data-t="hint"> = sprawdź. Kliknij ramkę, aby poprawić, albo naciśnij Enter, jeśli jest dobrze. Możesz też zaznaczyć myszką dowolny tekst. Kolejne faktury z tym samym układem poprawią się same.</span></p>
+<div id="bar"><button id="all"></button> <button id="next"></button> <span id="note" role="status"></span></div>
+<div id="work">
+<div id="doc"></div>
+<div id="side">
+<div id="fields"></div>
+<form id="addf"><input id="newf" autocomplete="off" maxlength="40"><button class="quiet" data-t="add">Dodaj</button></form>
+<p id="missing" hidden data-t="missing">— = nie znaleziono na stronie. Kliknij nazwę, a potem miejsce.</p>
+<div id="items" hidden><h2><span data-t="items">Pozycje</span> <small id="sum" role="status"></small></h2><div class="wrap"><table><thead><tr id="ihead"></tr></thead><tbody id="irows"></tbody></table></div><button id="iadd" class="quiet" data-t="iadd">Dodaj wiersz</button></div>
+</div>
+</div>
+<form id="pop" hidden><label for="val" id="lab"></label><input id="val" autocomplete="off" spellcheck="false"><button id="ok">OK</button><button type="button" id="esc" class="quiet">×</button><div id="pick"></div></form>
+<div id="allh"><h2 data-t="all_h">Wszystkie faktury</h2><details id="get"><summary data-t="get">Pobierz</summary><div><button id="xlsx">Excel (.xlsx)</button><button id="csv">CSV</button><button id="json">JSON</button></div></details><button id="clear" class="quiet" data-t="clear">Wyczyść tabelę</button></div>
+<div class="wrap" id="allt"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<main id="more"><p><a href="pl/">Faktura PDF na Excel</a> › OCR faktur: skany i zdjęcia</p><h2>Jak odczytać skan faktury</h2><ol><li>Zrób zdjęcie z góry, przy dobrym świetle, albo zeskanuj fakturę do PDF, JPG lub PNG.</li><li>Upuść plik w polu powyżej. Przy pierwszym obrazie pobiera się czytnik tekstu, 46 MB. Potem zostaje w przeglądarce.</li><li>Porównaj żółte pola z obrazem, naciśnij „Pobierz” i wybierz Excel.</li></ol><h2>Jak dobrze czyta</h2><p>Zamieniliśmy 24 odłożone faktury na obrazy. Strona odczytała poprawnie 198 z 203 pól, a te same pliki jako cyfrowe PDF dały 200 z 203. To były czyste skany, głównie po angielsku i niemiecku. Zdjęcia są trudniejsze: sprawdziliśmy tylko kilka własnych.</p><p>Polskie znaki są odczytywane. Jeśli nazwa firmy ma błąd, kliknij jej ramkę i popraw.</p><h2>Skan czy cyfrowy PDF?</h2><p>Spróbuj zaznaczyć tekst w pliku PDF. Jeśli się da, to PDF cyfrowy i OCR nie jest potrzebne. Strona sama to rozpoznaje. Pliki XML z KSeF też nie wymagają OCR, bo dane są już w polach, ale ta strona ich nie otwiera.</p><h2>Pytania</h2><h3>Czy skan trafia do jakiejś usługi OCR?</h3><p>Nie. Model rozpoznawania pobiera się do przeglądarki i działa u Ciebie.</p><h3>Jakie pliki działają?</h3><p>PDF, JPG i PNG. Inne formaty działają, jeśli otwiera je Twoja przeglądarka.</p><h3>Czy to korzysta z ChatGPT?</h3><p>Nie. Obraz czyta mały model PaddleOCR, a pola znajdują stałe reguły.</p><h3>Co zrobić, gdy OCR pomyli cyfrę?</h3><p>Kliknij ramkę na fakturze i wpisz poprawną wartość. Strona sprawdza też, czy netto plus VAT daje brutto i czy pozycje się sumują.</p><h2>Inne strony</h2><ul><li><a href="pl/" lang="pl">Faktura PDF na Excel</a></li><li><a href="pl/odczyt-danych-z-faktury/" lang="pl">Odczyt danych i pozycji z faktury</a></li><li><a href="pl/paragon-do-excela/" lang="pl">Paragon do Excela</a></li><li><a href="pl/wiele-faktur-do-excela/" lang="pl">Wiele faktur do jednego Excela</a></li><li><a href="pl/jak-przeniesc-fakture-do-excela/" lang="pl">6 sposobów na fakturę w Excelu</a></li><li><a href="pl/dokladnosc/" lang="pl">Dokładność: wyniki testów</a></li><li><a href="pl/bez-wysylania-plikow/" lang="pl">Bez wysyłania plików</a></li><li><a href="pl/pola-faktury/" lang="pl">Co oznaczają pola na fakturze</a></li></ul></main>
+<footer>
+<p data-t="foot1">Czyta faktury po polsku, angielsku, niemiecku, francusku i niderlandzku. Zdjęcia i skany to nowość, czyta je gorzej niż cyfrowe PDF. Myli się, także w polach, które nie są żółte, więc sprawdź dane, zanim zapłacisz lub zaksięgujesz.</p>
+<p><span data-t="foot2">To, czego się nauczy, w tym nazwy sprzedawców i numery kont, zostaje w tej przeglądarce.</span> <button id="forget" class="quiet" data-t="forget">Zapomnij wszystko</button></p>
+<p><span data-t="wrong">Coś odczytano źle?</span> <a href="https://github.com/Andrii2203/invoice-reader/issues/new" data-t="tell">Napisz do mnie</a><span data-t="foot3">, ale nie dołączaj prawdziwych faktur: zgłoszenia są publiczne.</span> <a href="https://github.com/Andrii2203/invoice-reader" data-t="src">Kod źródłowy</a></p>
+</footer>
+<script type="module" src="app.js"></script>
+</body></html>

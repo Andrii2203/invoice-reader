@@ -68,3 +68,4 @@ body.has{max-width:1800px}
 #more{border-top:1px solid var(--l);margin-top:36px}#more p,#more ol,#more ul{max-width:72ch}#more h3{font-size:16px;margin:18px 0 0}#more h3+p{margin-top:2px}#more .wrap{width:fit-content;max-width:100%}#more td{padding:8px}#more td,#more th{position:static;max-width:none}#more img{max-width:100%;height:auto;border:1px solid var(--l);border-radius:8px}.has #more{display:none}
 @media(max-width:900px){#work{grid-template-columns:minmax(0,1fr)}#side{max-height:none}#allt table{min-width:1000px}}
 @media(max-width:700px){#langs{float:none;margin:0 0 12px}}
+#more .tx th,#more .tx td{white-space:normal;max-width:none;min-width:90px;overflow-wrap:break-word}

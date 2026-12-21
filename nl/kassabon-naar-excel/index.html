@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>Kassabon naar Excel: gratis bonnetjes scannen</title>
+<meta name="description" content="Een foto van een kassabon wordt een rij in Excel met winkel, datum, btw en totaal. Gratis in je browser, zonder upload van de foto en zonder account.">
+<link rel="canonical" href="https://andrii2203.github.io/invoice-reader/nl/kassabon-naar-excel/">
+<link rel="alternate" hreflang="en" href="https://andrii2203.github.io/invoice-reader/receipt-to-excel/">
+<link rel="alternate" hreflang="pl" href="https://andrii2203.github.io/invoice-reader/pl/paragon-do-excela/">
+<link rel="alternate" hreflang="de" href="https://andrii2203.github.io/invoice-reader/de/kassenbon-in-excel/">
+<link rel="alternate" hreflang="fr" href="https://andrii2203.github.io/invoice-reader/fr/ticket-de-caisse-excel/">
+<link rel="alternate" hreflang="nl" href="https://andrii2203.github.io/invoice-reader/nl/kassabon-naar-excel/">
+<link rel="alternate" hreflang="x-default" href="https://andrii2203.github.io/invoice-reader/receipt-to-excel/">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:title" content="Kassabon naar Excel: gratis bonnetjes scannen"><meta property="og:description" content="Een foto van een kassabon wordt een rij in Excel met winkel, datum, btw en totaal. Gratis in je browser, zonder upload van de foto en zonder account."><meta property="og:url" content="https://andrii2203.github.io/invoice-reader/nl/kassabon-naar-excel/"><meta property="og:locale" content="nl_NL">
+<meta property="og:image" content="https://andrii2203.github.io/invoice-reader/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://andrii2203.github.io/invoice-reader/nl/kassabon-naar-excel/#app", "name": "Kassabon naar Excel: gratis scanner in je browser", "url": "https://andrii2203.github.io/invoice-reader/nl/kassabon-naar-excel/", "description": "Een foto van een kassabon wordt een rij in Excel met winkel, datum, btw en totaal. Gratis in je browser, zonder upload van de foto en zonder account.", "inLanguage": "nl", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript and WebAssembly", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "image": "https://andrii2203.github.io/invoice-reader/og.png", "sameAs": "https://github.com/Andrii2203/invoice-reader", "dateModified": "2026-12-21"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Kan ik meerdere bonnen in één bestand zetten?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Elke bon wordt een rij in dezelfde tabel."}}, {"@type": "Question", "name": "Worden de gekochte artikelen ook gelezen?", "acceptedAnswer": {"@type": "Answer", "text": "De pagina probeert het en meldt of de som klopt. Bij lange bonnen moet je soms rijen verbeteren."}}, {"@type": "Question", "name": "Werkt het op een telefoon?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, in een recente browser. Verbeteren gaat makkelijker op een groter scherm."}}, {"@type": "Question", "name": "Wordt de foto bewaard?", "acceptedAnswer": {"@type": "Answer", "text": "Nee. Die blijft op je apparaat en verdwijnt uit de pagina als je die sluit."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PDF-factuur omzetten naar Excel", "item": "https://andrii2203.github.io/invoice-reader/nl/"}, {"@type": "ListItem", "position": 2, "name": "Kassabon naar Excel", "item": "https://andrii2203.github.io/invoice-reader/nl/kassabon-naar-excel/"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><nav id="langs"><a href="receipt-to-excel/" lang="en">English</a><a href="pl/paragon-do-excela/" lang="pl">Polski</a><a href="de/kassenbon-in-excel/" lang="de">Deutsch</a><a href="fr/ticket-de-caisse-excel/" lang="fr">Français</a><a href="nl/kassabon-naar-excel/" lang="nl" aria-current=true>Nederlands</a></nav><h1 id="h1">Kassabon naar Excel: gratis scanner in je browser</h1>
+<p id="lead">Sleep een foto van een bon naar het vak en krijg winkel, datum, btw en totaal als rij in een tabel.</p><ol id="steps"><li>Voeg facturen toe, PDF of foto</li><li>Controleer de gele cellen</li><li>Download de tabel</li></ol></header>
+<label id="drop"><input id="file" type="file" accept=".pdf,application/pdf,image/*" multiple>
+<b data-t="drop">Sleep facturen hierheen</b> <span data-t="choose">of klik om te kiezen</span><span id="status" role="status">De lezer wordt geladen (ongeveer 10 MB, alleen de eerste keer)…</span></label>
+<p id="try"><button id="sample" disabled data-t="sample">Probeer het met 3 voorbeeldfacturen</button></p>
+<section id="result" hidden>
+<nav id="tabs" aria-label="Invoices"></nav>
+<p class="hint"><mark data-t="yellow">Geel</mark><span data-t="hint"> = graag controleren. Klik op een kader om te verbeteren, of druk op Enter als het klopt. Je kunt ook een kader om een tekst trekken. Volgende facturen met dezelfde opmaak gaan dan vanzelf goed.</span></p>
+<div id="bar"><button id="all"></button> <button id="next"></button> <span id="note" role="status"></span></div>
+<div id="work">
+<div id="doc"></div>
+<div id="side">
+<div id="fields"></div>
+<form id="addf"><input id="newf" autocomplete="off" maxlength="40"><button class="quiet" data-t="add">Toevoegen</button></form>
+<p id="missing" hidden data-t="missing">— = niet gevonden op de pagina. Klik op de naam en dan op de plek.</p>
+<div id="items" hidden><h2><span data-t="items">Factuurregels</span> <small id="sum" role="status"></small></h2><div class="wrap"><table><thead><tr id="ihead"></tr></thead><tbody id="irows"></tbody></table></div><button id="iadd" class="quiet" data-t="iadd">Rij toevoegen</button></div>
+</div>
+</div>
+<form id="pop" hidden><label for="val" id="lab"></label><input id="val" autocomplete="off" spellcheck="false"><button id="ok">OK</button><button type="button" id="esc" class="quiet">×</button><div id="pick"></div></form>
+<div id="allh"><h2 data-t="all_h">Alle facturen</h2><details id="get"><summary data-t="get">Downloaden</summary><div><button id="xlsx">Excel (.xlsx)</button><button id="csv">CSV</button><button id="json">JSON</button></div></details><button id="clear" class="quiet" data-t="clear">Tabel leegmaken</button></div>
+<div class="wrap" id="allt"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<main id="more"><p><a href="nl/">PDF-factuur omzetten naar Excel</a> › Kassabon naar Excel</p><h2>Zo zet je een bon in Excel</h2><ol><li>Leg de bon plat op een donkere tafel en maak een foto recht van boven.</li><li>Sleep de foto naar het vak hierboven. Op je telefoon tik je op het vak en maak je de foto meteen.</li><li>Controleer de gele waarden, klik op ‘Downloaden’ en kies Excel.</li></ol><h2>Waar je op let</h2><div class="wrap tx"><table><thead><tr><th>Waarde</th><th>Waar die staat</th><th>Wat je controleert</th></tr></thead><tbody><tr><td>Winkel</td><td>Eerste regels</td><td>De winkelnaam kan anders zijn dan de bedrijfsnaam</td></tr><tr><td>Datum</td><td>Bovenaan of helemaal onderaan</td><td>Dag en maand</td></tr><tr><td>Btw</td><td>Bij het totaal</td><td>Vaak twee regels, voor 9% en 21%</td></tr><tr><td>Totaal</td><td>Laatste grote bedrag</td><td>Niet het betaalde contante geld of wisselgeld</td></tr></tbody></table></div><h2>Waarom bonnen moeilijker zijn</h2><p>Thermisch papier vervaagt en vouwen lopen door cijfers heen. We hebben nog maar een paar echte bonnen gecontroleerd, allemaal Pools. Daarom noemen we geen percentage voor Nederlandse bonnen. Zie het resultaat als een eerste versie.</p><p>Maak de foto snel na de aankoop. Na een paar maanden kan de tekst weg zijn.</p><h2>Handig voor declaraties</h2><p>Voeg eigen velden toe, zoals ‘Project’ of ‘Klant’. Ze worden kolommen in de tabel. Met een draaitabel zie je daarna het totaal per project.</p><h2>Vragen</h2><h3>Kan ik meerdere bonnen in één bestand zetten?</h3><p>Ja. Elke bon wordt een rij in dezelfde tabel.</p><h3>Worden de gekochte artikelen ook gelezen?</h3><p>De pagina probeert het en meldt of de som klopt. Bij lange bonnen moet je soms rijen verbeteren.</p><h3>Werkt het op een telefoon?</h3><p>Ja, in een recente browser. Verbeteren gaat makkelijker op een groter scherm.</p><h3>Wordt de foto bewaard?</h3><p>Nee. Die blijft op je apparaat en verdwijnt uit de pagina als je die sluit.</p><h2>Meer pagina’s</h2><ul><li><a href="nl/" lang="nl">PDF-factuur omzetten naar Excel</a></li><li><a href="nl/factuur-ocr/" lang="nl">Factuur scannen met OCR</a></li><li><a href="nl/factuurgegevens-uit-pdf/" lang="nl">Gegevens uit een factuur halen</a></li><li><a href="nl/meerdere-facturen-naar-excel/" lang="nl">Meerdere facturen in één Excel-bestand</a></li><li><a href="nl/factuur-naar-excel-vergelijking/" lang="nl">6 manieren om een factuur in Excel te zetten</a></li><li><a href="nl/nauwkeurigheid/" lang="nl">Nauwkeurigheid: testresultaten</a></li><li><a href="nl/zonder-upload/" lang="nl">Zonder upload</a></li><li><a href="nl/factuurvelden/" lang="nl">Wat de velden op een factuur betekenen</a></li></ul></main>
+<footer>
+<p data-t="foot1">Leest facturen in het Nederlands, Engels, Duits, Frans en Pools. Foto’s en scans zijn nieuw en worden minder goed gelezen dan digitale PDF’s. Er worden fouten gemaakt, ook in cellen die niet geel zijn, dus controleer alles voordat je betaalt of boekt.</p>
+<p><span data-t="foot2">Wat de pagina leert, ook namen van verkopers en rekeningnummers, blijft in deze browser.</span> <button id="forget" class="quiet" data-t="forget">Alles vergeten</button></p>
+<p><span data-t="wrong">Iets verkeerd gelezen?</span> <a href="https://github.com/Andrii2203/invoice-reader/issues/new" data-t="tell">Laat het me weten</a><span data-t="foot3">, maar voeg geen echte facturen toe: meldingen zijn openbaar.</span> <a href="https://github.com/Andrii2203/invoice-reader" data-t="src">Broncode</a></p>
+</footer>
+<script type="module" src="app.js"></script>
+</body></html>

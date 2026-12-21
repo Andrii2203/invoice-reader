@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>Czytnik faktur bez wysyłania plików, także offline</title>
+<meta name="description" content="Odczytaj faktury bez wysyłania ich na serwer. Jak strona działa w przeglądarce, jak sprawdzić to samemu w minutę i co zostaje zapisane na komputerze.">
+<link rel="canonical" href="https://andrii2203.github.io/invoice-reader/pl/bez-wysylania-plikow/">
+<link rel="alternate" hreflang="en" href="https://andrii2203.github.io/invoice-reader/invoice-reader-without-upload/">
+<link rel="alternate" hreflang="pl" href="https://andrii2203.github.io/invoice-reader/pl/bez-wysylania-plikow/">
+<link rel="alternate" hreflang="de" href="https://andrii2203.github.io/invoice-reader/de/ohne-upload/">
+<link rel="alternate" hreflang="fr" href="https://andrii2203.github.io/invoice-reader/fr/sans-envoi-de-fichier/">
+<link rel="alternate" hreflang="nl" href="https://andrii2203.github.io/invoice-reader/nl/zonder-upload/">
+<link rel="alternate" hreflang="x-default" href="https://andrii2203.github.io/invoice-reader/invoice-reader-without-upload/">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:title" content="Czytnik faktur bez wysyłania plików, także offline"><meta property="og:description" content="Odczytaj faktury bez wysyłania ich na serwer. Jak strona działa w przeglądarce, jak sprawdzić to samemu w minutę i co zostaje zapisane na komputerze."><meta property="og:url" content="https://andrii2203.github.io/invoice-reader/pl/bez-wysylania-plikow/"><meta property="og:locale" content="pl_PL">
+<meta property="og:image" content="https://andrii2203.github.io/invoice-reader/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://andrii2203.github.io/invoice-reader/pl/bez-wysylania-plikow/#app", "name": "Odczyt faktur bez wysyłania plików", "url": "https://andrii2203.github.io/invoice-reader/pl/bez-wysylania-plikow/", "description": "Odczytaj faktury bez wysyłania ich na serwer. Jak strona działa w przeglądarce, jak sprawdzić to samemu w minutę i co zostaje zapisane na komputerze.", "inLanguage": "pl", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript and WebAssembly", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "image": "https://andrii2203.github.io/invoice-reader/og.png", "sameAs": "https://github.com/Andrii2203/invoice-reader", "dateModified": "2026-12-21"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Czy działa całkiem bez internetu?", "acceptedAnswer": {"@type": "Answer", "text": "Po załadowaniu strony tak, dla cyfrowych PDF. Dla zdjęć czytnik tekstu musi być wcześniej pobrany."}}, {"@type": "Question", "name": "Czy trzeba coś instalować?", "acceptedAnswer": {"@type": "Answer", "text": "Nie. Wystarczy aktualna przeglądarka. Testowaliśmy w Chrome."}}, {"@type": "Question", "name": "Czy uczycie model na moich fakturach?", "acceptedAnswer": {"@type": "Answer", "text": "Nie. Nigdy ich nie dostajemy."}}, {"@type": "Question", "name": "Kto za to płaci?", "acceptedAnswer": {"@type": "Answer", "text": "To mały projekt open source na darmowym hostingu. Nie ma reklam ani wersji płatnej."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Faktura PDF na Excel", "item": "https://andrii2203.github.io/invoice-reader/pl/"}, {"@type": "ListItem", "position": 2, "name": "Bez wysyłania plików", "item": "https://andrii2203.github.io/invoice-reader/pl/bez-wysylania-plikow/"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><nav id="langs"><a href="invoice-reader-without-upload/" lang="en">English</a><a href="pl/bez-wysylania-plikow/" lang="pl" aria-current=true>Polski</a><a href="de/ohne-upload/" lang="de">Deutsch</a><a href="fr/sans-envoi-de-fichier/" lang="fr">Français</a><a href="nl/zonder-upload/" lang="nl">Nederlands</a></nav><h1 id="h1">Odczyt faktur bez wysyłania plików</h1>
+<p id="lead">Na fakturach są nazwy firm, ceny i numery kont. Ta strona czyta je na Twoim urządzeniu, co możesz sam sprawdzić.</p><ol id="steps"><li>Dodaj faktury, PDF lub zdjęcie</li><li>Sprawdź żółte pola</li><li>Pobierz tabelę</li></ol></header>
+<label id="drop"><input id="file" type="file" accept=".pdf,application/pdf,image/*" multiple>
+<b data-t="drop">Upuść tutaj faktury</b> <span data-t="choose">lub kliknij, aby wybrać</span><span id="status" role="status">Ładuję czytnik (około 10 MB, tylko za pierwszym razem)…</span></label>
+<p id="try"><button id="sample" disabled data-t="sample">Wypróbuj na 3 przykładowych fakturach</button></p>
+<section id="result" hidden>
+<nav id="tabs" aria-label="Invoices"></nav>
+<p class="hint"><mark data-t="yellow">Żółte</mark><span data-t="hint"> = sprawdź. Kliknij ramkę, aby poprawić, albo naciśnij Enter, jeśli jest dobrze. Możesz też zaznaczyć myszką dowolny tekst. Kolejne faktury z tym samym układem poprawią się same.</span></p>
+<div id="bar"><button id="all"></button> <button id="next"></button> <span id="note" role="status"></span></div>
+<div id="work">
+<div id="doc"></div>
+<div id="side">
+<div id="fields"></div>
+<form id="addf"><input id="newf" autocomplete="off" maxlength="40"><button class="quiet" data-t="add">Dodaj</button></form>
+<p id="missing" hidden data-t="missing">— = nie znaleziono na stronie. Kliknij nazwę, a potem miejsce.</p>
+<div id="items" hidden><h2><span data-t="items">Pozycje</span> <small id="sum" role="status"></small></h2><div class="wrap"><table><thead><tr id="ihead"></tr></thead><tbody id="irows"></tbody></table></div><button id="iadd" class="quiet" data-t="iadd">Dodaj wiersz</button></div>
+</div>
+</div>
+<form id="pop" hidden><label for="val" id="lab"></label><input id="val" autocomplete="off" spellcheck="false"><button id="ok">OK</button><button type="button" id="esc" class="quiet">×</button><div id="pick"></div></form>
+<div id="allh"><h2 data-t="all_h">Wszystkie faktury</h2><details id="get"><summary data-t="get">Pobierz</summary><div><button id="xlsx">Excel (.xlsx)</button><button id="csv">CSV</button><button id="json">JSON</button></div></details><button id="clear" class="quiet" data-t="clear">Wyczyść tabelę</button></div>
+<div class="wrap" id="allt"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<main id="more"><p><a href="pl/">Faktura PDF na Excel</a> › Bez wysyłania plików</p><h2>Sprawdź to w minutę</h2><ol><li>Otwórz tę stronę i poczekaj na napis „Gotowe”.</li><li>Wyłącz Wi-Fi albo odłącz kabel sieciowy.</li><li>Upuść w polu fakturę w cyfrowym PDF. Zostanie odczytana jak zwykle, bo niczego nie trzeba wysyłać.</li></ol><p>Przy zdjęciach najpierw otwórz jedno z włączonym internetem, żeby pobrał się czytnik tekstu.</p><p>Możesz też otworzyć narzędzia deweloperskie przeglądarki i kartę Sieć. Żadne żądanie nie zawiera Twojej faktury.</p><h2>Co dzieje się z plikiem</h2><div class="wrap tx"><table><thead><tr><th>Krok</th><th>Gdzie</th></tr></thead><tbody><tr><td>Otwarcie PDF</td><td>W Twojej przeglądarce</td></tr><tr><td>Rozpoznanie tekstu na zdjęciu</td><td>W przeglądarce, modelem 46 MB pobieranym raz</td></tr><tr><td>Znalezienie pól</td><td>W przeglądarce, według stałych reguł</td></tr><tr><td>Utworzenie pliku Excel, CSV lub JSON</td><td>W przeglądarce</td></tr></tbody></table></div><h2>Co jest zapisywane</h2><p>Gdy poprawisz fakturę, strona zapamięta jej układ. W tej pamięci mogą być nazwy sprzedawców i numery kont. Zostaje ona w tej przeglądarce, a jeden przycisk ją usuwa. Samych faktur strona nie zapisuje.</p><p>Strona stoi na GitHub Pages. Jak przy każdej witrynie, serwer widzi, że ją otwarto, ale nie widzi, co w niej robisz.</p><h2>Kiedy to ważne</h2><ul><li>Prowadzisz dokumenty klientów i obowiązuje Cię poufność.</li><li>Firma nie pozwala wysyłać plików do nieznanych usług.</li><li>Przy usłudze w chmurze potrzebna byłaby umowa powierzenia danych.</li></ul><p>Odczyt na własnym urządzeniu nie zwalnia z innych obowiązków, na przykład z zasad przechowywania dokumentów.</p><h2>Pytania</h2><h3>Czy działa całkiem bez internetu?</h3><p>Po załadowaniu strony tak, dla cyfrowych PDF. Dla zdjęć czytnik tekstu musi być wcześniej pobrany.</p><h3>Czy trzeba coś instalować?</h3><p>Nie. Wystarczy aktualna przeglądarka. Testowaliśmy w Chrome.</p><h3>Czy uczycie model na moich fakturach?</h3><p>Nie. Nigdy ich nie dostajemy.</p><h3>Kto za to płaci?</h3><p>To mały projekt open source na darmowym hostingu. Nie ma reklam ani wersji płatnej.</p><h2>Inne strony</h2><ul><li><a href="pl/" lang="pl">Faktura PDF na Excel</a></li><li><a href="pl/ocr-faktur/" lang="pl">OCR faktur: skany i zdjęcia</a></li><li><a href="pl/odczyt-danych-z-faktury/" lang="pl">Odczyt danych i pozycji z faktury</a></li><li><a href="pl/paragon-do-excela/" lang="pl">Paragon do Excela</a></li><li><a href="pl/wiele-faktur-do-excela/" lang="pl">Wiele faktur do jednego Excela</a></li><li><a href="pl/jak-przeniesc-fakture-do-excela/" lang="pl">6 sposobów na fakturę w Excelu</a></li><li><a href="pl/dokladnosc/" lang="pl">Dokładność: wyniki testów</a></li><li><a href="pl/pola-faktury/" lang="pl">Co oznaczają pola na fakturze</a></li></ul></main>
+<footer>
+<p data-t="foot1">Czyta faktury po polsku, angielsku, niemiecku, francusku i niderlandzku. Zdjęcia i skany to nowość, czyta je gorzej niż cyfrowe PDF. Myli się, także w polach, które nie są żółte, więc sprawdź dane, zanim zapłacisz lub zaksięgujesz.</p>
+<p><span data-t="foot2">To, czego się nauczy, w tym nazwy sprzedawców i numery kont, zostaje w tej przeglądarce.</span> <button id="forget" class="quiet" data-t="forget">Zapomnij wszystko</button></p>
+<p><span data-t="wrong">Coś odczytano źle?</span> <a href="https://github.com/Andrii2203/invoice-reader/issues/new" data-t="tell">Napisz do mnie</a><span data-t="foot3">, ale nie dołączaj prawdziwych faktur: zgłoszenia są publiczne.</span> <a href="https://github.com/Andrii2203/invoice-reader" data-t="src">Kod źródłowy</a></p>
+</footer>
+<script type="module" src="app.js"></script>
+</body></html>

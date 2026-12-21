@@ -1,0 +1,70 @@
+# Invoice Reader
+
+> Free web page that reads PDF invoices, scans and photos in the browser and exports them to Excel, CSV or JSON, with line items. Files are not uploaded. No account. Rules in Python (Pyodide) and a small PaddleOCR model; no language model.
+
+Measured on 211 held-out invoices: 95.4% of 12 header fields right, 78% of invoices without a mistake. Only 5 of them were real invoices: 63% there. Line item amounts: 97.8% on 759 rows. Receipts are not measured. XML invoices (KSeF, XRechnung, UBL) are not read.
+
+## English
+
+- [PDF invoice to Excel](https://andrii2203.github.io/invoice-reader/): Convert PDF invoices to Excel for free, several at once. Fields and line items go into a table. Runs in your browser: no upload, no sign-up.
+- [Invoice OCR for scans and photos](https://andrii2203.github.io/invoice-reader/invoice-ocr/): Free online invoice OCR. Turn a scanned invoice or a phone photo into an Excel row with line items. It runs in your browser, the image is not uploaded.
+- [Extract invoice data and line items](https://andrii2203.github.io/invoice-reader/extract-invoice-data/): Extract invoice data from PDF for free: number, dates, VAT IDs, IBAN, totals and line items. Export to Excel, CSV or JSON. No upload and no API key.
+- [Receipt to Excel](https://andrii2203.github.io/invoice-reader/receipt-to-excel/): Turn a photo of a receipt into an Excel row for free. Shop, date, tax and total are read in your browser, the picture is not uploaded, no account needed.
+- [Many invoices into one Excel file](https://andrii2203.github.io/invoice-reader/multiple-invoices-to-excel/): Drop a whole folder of PDF invoices and get one Excel file: a row per invoice and a second sheet with all line items. Free, in your browser, no upload.
+- [6 ways to get an invoice into Excel](https://andrii2203.github.io/invoice-reader/ways-to-convert-invoice-to-excel/): Typing, Power Query, PDF converters, AI chat, cloud OCR or a browser reader: what each does with invoices, scans and private data, and when to pick which.
+- [Accuracy test results](https://andrii2203.github.io/invoice-reader/accuracy/): How accurate is rule-based invoice reading? Results on 211 held-out invoices, 759 line items and 24 scans, by source, with the limits stated openly.
+- [Without uploading files](https://andrii2203.github.io/invoice-reader/invoice-reader-without-upload/): Read invoices without sending them to a server. How the page works inside your browser, how to check it yourself in one minute and what it stores.
+- [What the fields on an invoice mean](https://andrii2203.github.io/invoice-reader/invoice-fields/): Where to find the invoice number, issue and due date, VAT ID, IBAN, net, tax and total on an invoice, how the formats look and how to check them.
+
+## Polski
+
+- [Faktura PDF na Excel](https://andrii2203.github.io/invoice-reader/pl/): Zamień faktury PDF na Excel za darmo, kilka naraz. Dane i pozycje faktury trafiają do tabeli. Działa w przeglądarce, plików nikt nie wysyła, bez konta.
+- [OCR faktur: skany i zdjęcia](https://andrii2203.github.io/invoice-reader/pl/ocr-faktur/): Darmowe OCR faktur po polsku. Skan lub zdjęcie faktury zamienia się w wiersz Excela z pozycjami. Działa w przeglądarce, obrazu nikt nie wysyła.
+- [Odczyt danych i pozycji z faktury](https://andrii2203.github.io/invoice-reader/pl/odczyt-danych-z-faktury/): Wyciągnij dane z faktury PDF za darmo: numer, daty, NIP, konto, kwoty i pozycje. Eksport do Excela, CSV lub JSON, bez wysyłania plików i bez konta.
+- [Paragon do Excela](https://andrii2203.github.io/invoice-reader/pl/paragon-do-excela/): Zdjęcie paragonu zamienia się w wiersz Excela: sklep, NIP, data, VAT i suma. Za darmo, w przeglądarce, bez wysyłania zdjęcia i bez zakładania konta.
+- [Wiele faktur do jednego Excela](https://andrii2203.github.io/invoice-reader/pl/wiele-faktur-do-excela/): Upuść wszystkie faktury z miesiąca i pobierz jeden plik Excel: wiersz na fakturę i drugi arkusz z pozycjami. Za darmo, w przeglądarce, bez wysyłania.
+- [6 sposobów na fakturę w Excelu](https://andrii2203.github.io/invoice-reader/pl/jak-przeniesc-fakture-do-excela/): Przepisywanie, Power Query, konwerter PDF, czat AI, OCR w chmurze albo czytnik w przeglądarce. Co działa ze skanami, co wysyła pliki i ile kosztuje.
+- [Dokładność: wyniki testów](https://andrii2203.github.io/invoice-reader/pl/dokladnosc/): Jak dokładnie czyta faktury program bez AI? Wyniki na 211 odłożonych fakturach, 759 pozycjach i 24 skanach, według źródeł, razem z ograniczeniami.
+- [Bez wysyłania plików](https://andrii2203.github.io/invoice-reader/pl/bez-wysylania-plikow/): Odczytaj faktury bez wysyłania ich na serwer. Jak strona działa w przeglądarce, jak sprawdzić to samemu w minutę i co zostaje zapisane na komputerze.
+- [Co oznaczają pola na fakturze](https://andrii2203.github.io/invoice-reader/pl/pola-faktury/): Gdzie na fakturze jest numer, data wystawienia, termin płatności, NIP, numer konta, netto, VAT i brutto. Jak wyglądają i jak wykryć w nich błąd.
+
+## Deutsch
+
+- [PDF-Rechnung in Excel umwandeln](https://andrii2203.github.io/invoice-reader/de/): PDF-Rechnungen kostenlos in Excel umwandeln, auch mehrere auf einmal. Rechnungsdaten und Positionen als Tabelle. Läuft im Browser, ohne Upload und Konto.
+- [Rechnung per OCR einlesen](https://andrii2203.github.io/invoice-reader/de/rechnung-ocr/): Kostenlose OCR für Rechnungen: Scan oder Foto wird zur Excel-Zeile mit Positionen. Die Texterkennung läuft im Browser, das Bild wird nicht hochgeladen.
+- [Rechnungen auslesen](https://andrii2203.github.io/invoice-reader/de/rechnungen-auslesen/): PDF-Rechnungen kostenlos auslesen: Nummer, Daten, USt-IdNr., IBAN, Beträge und Positionen. Export als Excel, CSV oder JSON, ohne Upload und ohne Konto.
+- [Kassenbon in Excel](https://andrii2203.github.io/invoice-reader/de/kassenbon-in-excel/): Aus dem Foto eines Kassenbons wird eine Excel-Zeile mit Händler, Datum, Steuer und Summe. Kostenlos im Browser, ohne Upload des Bildes und ohne Konto.
+- [Mehrere Rechnungen in eine Excel-Datei](https://andrii2203.github.io/invoice-reader/de/mehrere-rechnungen-in-excel/): Alle Rechnungen eines Monats auf einmal einlesen: eine Zeile pro Rechnung und ein zweites Blatt mit allen Positionen. Kostenlos, im Browser, ohne Upload.
+- [6 Wege von der Rechnung zu Excel](https://andrii2203.github.io/invoice-reader/de/rechnung-in-excel-umwandeln-vergleich/): Abtippen, Power Query, PDF-Konverter, KI-Chat, Cloud-OCR oder Browser-Tool: was mit Scans funktioniert, was Dateien hochlädt und wann sich was lohnt.
+- [Genauigkeit: Testergebnisse](https://andrii2203.github.io/invoice-reader/de/genauigkeit/): Wie genau liest ein Programm ohne KI Rechnungen? Ergebnisse mit 211 zurückgelegten Rechnungen, 759 Positionen und 24 Scans, samt Quellen und Grenzen.
+- [Ohne Upload](https://andrii2203.github.io/invoice-reader/de/ohne-upload/): Rechnungen auslesen, ohne sie auf einen Server zu laden. So arbeitet die Seite im Browser, so prüfen Sie es in einer Minute selbst, und das wird gespeichert.
+- [Was die Felder einer Rechnung bedeuten](https://andrii2203.github.io/invoice-reader/de/rechnungsfelder/): Wo stehen Rechnungsnummer, Rechnungsdatum, Fälligkeit, USt-IdNr., IBAN, Netto, Steuer und Brutto? Mit Formaten, Beispielen und schnellen Prüfungen.
+
+## Français
+
+- [Convertir une facture PDF en Excel](https://andrii2203.github.io/invoice-reader/fr/): Convertissez vos factures PDF en Excel gratuitement, plusieurs à la fois. Données et lignes de facture en tableau. Dans le navigateur, sans envoi ni compte.
+- [OCR de factures : scans et photos](https://andrii2203.github.io/invoice-reader/fr/ocr-facture/): OCR de factures gratuit : un scan ou une photo devient une ligne Excel avec les articles. La lecture se fait dans le navigateur, sans envoi de l’image.
+- [Extraire les données d’une facture](https://andrii2203.github.io/invoice-reader/fr/extraire-donnees-facture/): Extrayez gratuitement les données d’une facture PDF : numéro, dates, TVA, IBAN, montants et articles. Export Excel, CSV ou JSON, sans envoi de fichier.
+- [Ticket de caisse vers Excel](https://andrii2203.github.io/invoice-reader/fr/ticket-de-caisse-excel/): La photo d’un ticket de caisse devient une ligne Excel : magasin, date, TVA et total. Gratuit, dans le navigateur, sans envoi de la photo ni compte.
+- [Plusieurs factures dans un fichier Excel](https://andrii2203.github.io/invoice-reader/fr/plusieurs-factures-excel/): Déposez toutes les factures du mois et obtenez un seul fichier Excel : une ligne par facture et une feuille avec tous les articles. Gratuit, sans envoi.
+- [6 façons de passer une facture dans Excel](https://andrii2203.github.io/invoice-reader/fr/convertir-facture-excel-comparatif/): Saisie, Power Query, convertisseur PDF, chat IA, OCR en ligne ou lecteur dans le navigateur : ce qui lit les scans, ce qui envoie vos fichiers, le coût.
+- [Précision : résultats des tests](https://andrii2203.github.io/invoice-reader/fr/precision/): Quelle précision pour lire des factures sans IA ? Résultats sur 211 factures mises de côté, 759 lignes et 24 scans, par source et avec leurs limites.
+- [Sans envoi de fichier](https://andrii2203.github.io/invoice-reader/fr/sans-envoi-de-fichier/): Lisez vos factures sans les envoyer sur un serveur. Comment la page travaille dans le navigateur, comment le vérifier en une minute et ce qu’elle garde.
+- [Comprendre les champs d’une facture](https://andrii2203.github.io/invoice-reader/fr/champs-facture/): Où trouver le numéro de facture, les dates, le numéro de TVA, l’IBAN, le HT, la TVA et le TTC, à quoi ils ressemblent et comment repérer une erreur.
+
+## Nederlands
+
+- [PDF-factuur omzetten naar Excel](https://andrii2203.github.io/invoice-reader/nl/): Zet PDF-facturen gratis om naar Excel, ook meerdere tegelijk. Gegevens en factuurregels in een tabel. Werkt in je browser, zonder upload of account.
+- [Factuur scannen met OCR](https://andrii2203.github.io/invoice-reader/nl/factuur-ocr/): Gratis OCR voor facturen: een scan of foto wordt een rij in Excel met factuurregels. De tekst wordt in je browser herkend, de foto wordt niet geüpload.
+- [Gegevens uit een factuur halen](https://andrii2203.github.io/invoice-reader/nl/factuurgegevens-uit-pdf/): Haal gratis gegevens uit PDF-facturen: nummer, datums, btw-nummer, IBAN, bedragen en factuurregels. Export naar Excel, CSV of JSON, zonder upload.
+- [Kassabon naar Excel](https://andrii2203.github.io/invoice-reader/nl/kassabon-naar-excel/): Een foto van een kassabon wordt een rij in Excel met winkel, datum, btw en totaal. Gratis in je browser, zonder upload van de foto en zonder account.
+- [Meerdere facturen in één Excel-bestand](https://andrii2203.github.io/invoice-reader/nl/meerdere-facturen-naar-excel/): Sleep alle facturen van de maand naar het vak en krijg één Excel-bestand: een rij per factuur en een blad met alle factuurregels. Gratis, zonder upload.
+- [6 manieren om een factuur in Excel te zetten](https://andrii2203.github.io/invoice-reader/nl/factuur-naar-excel-vergelijking/): Overtypen, Power Query, PDF-converter, AI-chat, OCR in de cloud of een lezer in je browser: wat werkt met scans, wat uploadt je bestanden en wat kost het.
+- [Nauwkeurigheid: testresultaten](https://andrii2203.github.io/invoice-reader/nl/nauwkeurigheid/): Hoe goed leest een programma zonder AI facturen? Resultaten van 211 apart gehouden facturen, 759 regels en 24 scans, per bron en met de beperkingen erbij.
+- [Zonder upload](https://andrii2203.github.io/invoice-reader/nl/zonder-upload/): Lees facturen uit zonder ze naar een server te sturen. Hoe de pagina in je browser werkt, hoe je dat in een minuut zelf controleert en wat er wordt bewaard.
+- [Wat de velden op een factuur betekenen](https://andrii2203.github.io/invoice-reader/nl/factuurvelden/): Waar vind je factuurnummer, factuurdatum, vervaldatum, btw-nummer, IBAN, netto, btw en totaal, hoe zien ze eruit en hoe merk je snel een fout op?
+
+## Source
+
+- [Code on GitHub](https://github.com/Andrii2203/invoice-reader)
+- [Test results as CSV](https://andrii2203.github.io/invoice-reader/accuracy.csv)
