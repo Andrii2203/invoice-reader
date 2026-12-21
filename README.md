@@ -8,7 +8,9 @@ Also in [Polski](https://andrii2203.github.io/invoice-reader/pl/), [Deutsch](htt
 
 Guides: [Invoice OCR for scans and photos](https://andrii2203.github.io/invoice-reader/invoice-ocr/), [Extract invoice data and line items](https://andrii2203.github.io/invoice-reader/extract-invoice-data/), [Receipt to Excel](https://andrii2203.github.io/invoice-reader/receipt-to-excel/), [Many invoices into one Excel file](https://andrii2203.github.io/invoice-reader/multiple-invoices-to-excel/), [6 ways to get an invoice into Excel](https://andrii2203.github.io/invoice-reader/ways-to-convert-invoice-to-excel/), [Accuracy test results](https://andrii2203.github.io/invoice-reader/accuracy/), [Without uploading files](https://andrii2203.github.io/invoice-reader/invoice-reader-without-upload/), [What the fields on an invoice mean](https://andrii2203.github.io/invoice-reader/invoice-fields/). Test results as [CSV](https://andrii2203.github.io/invoice-reader/accuracy.csv).
 
-![Sample invoice with a frame around every value that was read](preview.png)
+[![Watch the demo: three sample invoices go from PDF to Excel](demo.jpg)](https://andrii2203.github.io/invoice-reader/demo.mp4)
+
+Click the picture to watch the demo (52 seconds, AI-generated voice).
 
 - Every value is framed on the invoice itself. Yellow frames need a check: fix one, or press Enter if it is right.
 - Value not found? Click it or draw around it on the page and say what it is.
