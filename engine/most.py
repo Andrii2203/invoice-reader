@@ -1,6 +1,7 @@
 """Міст між сторінкою і рушієм: читання рядка таблиці, навчання з виправлень. Стану не тримає: шаблони приносить сторінка."""
-import json, re
+import ctypes, json, re
 from pathlib import Path
+import pypdfium2 as pdfium, pypdfium2.raw as raw
 from silnik import daty, szablony as S
 from silnik.pipeline import klasyfikuj, tekst_pdf, ustawienia, wczytaj_typy, wyciagnij
 
@@ -45,9 +46,12 @@ def wartosc(pole: str, s: str):
     return daty.normalizuj(s, UST) if pole.endswith("_date") else s
 
 
-def naucz(tekst: str, pewne: dict) -> dict:
+def naucz(tekst: str, pewne: dict, miejsca: dict | None = None) -> dict:
     """pewne — лише перевірене: виправлене, підтверджене або без жовтої позначки. Чого в документі немає, того не вчимо."""
-    t = S.naucz(tekst, pewne, UST, KW)
+    t = S.naucz(tekst, pewne, UST, KW, miejsca)
+    for p in miejsca or {}:  # місце показано, але рядок там інший, ніж у тексті рушія: вчимося без місця
+        if p in t["pola"] and not any(k["typ"] != "stala" for k in t["pola"][p]["kotwice"]):
+            t["pola"][p] = S.naucz(tekst, {p: pewne[p]}, UST, KW)["pola"][p]
     zwarty, nie = S._z(tekst), []
     for p in list(t["pola"]):
         k = t["pola"][p]["kotwice"]
@@ -56,6 +60,111 @@ def naucz(tekst: str, pewne: dict) -> dict:
             del t["pola"][p]
     t["puste"] = [p for p, v in pewne.items() if v is None]
     return {"template": t, "not_learned": nie}
+
+
+# --- документ на екрані: слова з місцями, картинка сторінки, де стоїть значення ---
+DOK: dict = {}
+MAX_STRON = 20
+
+
+def pokaz(sciezka: str) -> dict:
+    """Відкриває документ для показу. Слово: [текст, сторінка, рядок рушія, x0, y0, x1, y1], координати — частки сторінки."""
+    if DOK:
+        DOK["pdf"].close()
+    pdf = pdfium.PdfDocument(Path(sciezka).read_bytes())
+    slowa, strony, linia = [], [], 0
+    for nr in range(len(pdf)):
+        s = pdf[nr]; tp = s.get_textpage(); szer, wys = s.get_size()
+        if nr < MAX_STRON:
+            strony.append(round(wys / szer, 5))
+        zn, ram = "", []
+
+        def koniec():
+            nonlocal zn, ram
+            if zn and ram and nr < MAX_STRON:
+                slowa.append([zn, nr, linia, *_na_ekran(s, min(r[0] for r in ram), min(r[1] for r in ram), max(r[2] for r in ram), max(r[3] for r in ram))])
+            zn, ram = "", []
+
+        for i in range(tp.count_chars()):
+            c = chr(raw.FPDFText_GetUnicode(tp, i)).replace("\ufffe", "-")
+            if c.isspace() or c == "\0":
+                koniec()
+                linia += c == "\n"
+            else:
+                zn += c
+                if (r := tp.get_charbox(i, loose=True))[2] > r[0]:
+                    ram.append(r)
+        koniec()
+        linia += 1
+    DOK.update(pdf=pdf, slowa=slowa, daty=None)
+    return {"pages": strony, "total": len(pdf), "words": slowa}
+
+
+def _na_ekran(s, x0, y0, x1, y1) -> list[float]:
+    N, p = 100000, []
+    for x, y in ((x0, y0), (x1, y1)):
+        a, b = ctypes.c_int(), ctypes.c_int()
+        raw.FPDF_PageToDevice(s, 0, 0, N, N, 0, x, y, a, b)
+        p.append((a.value / N, b.value / N))
+    return [round(f(q[k] for q in p), 5) for f, k in ((min, 0), (min, 1), (max, 0), (max, 1))]
+
+
+def obraz(nr: int, szer: int, plik: str) -> dict:
+    s = DOK["pdf"][nr]
+    b = s.render(scale=szer / s.get_width(), rev_byteorder=True, force_bitmap_format=raw.FPDFBitmap_BGRx)
+    Path(plik).write_bytes(bytes(b.buffer))
+    return {"w": b.width, "h": b.height, "stride": b.stride}
+
+
+def _okna(dl: int):
+    sl = DOK["slowa"]
+    for a in range(len(sl)):
+        for b in range(a + 1, min(a + dl, len(sl)) + 1):
+            if sl[b - 1][1:3] != sl[a][1:3]:
+                break
+            yield a, b, " ".join(w[0] for w in sl[a:b])
+
+
+def _kandydaci(pole: str, v) -> list[tuple[int, int]]:
+    w = []
+    if isinstance(v, (int, float)):
+        for a, b, t in _okna(3):
+            if (not w or a >= w[-1][1]) and re.fullmatch(r"[^\d]{0,4}\d[\d.,' ]*[^\d]{0,4}", t) and (x := S._dowolna(t.strip(" .,"))) is not None and abs(x - abs(v)) < .005:
+                w.append((a, b))
+        return w
+    if S.DATA.fullmatch(str(v)):
+        if DOK["daty"] is None:
+            DOK["daty"] = {}
+            for a, b, t in _okna(4):
+                if re.search(r"\d", t) and re.search(r"\d\W*$", t) and len(t) < 32:
+                    if m := re.fullmatch(r"[^\w]*(?:[^\W\d]+:)?(\d{4}-\d\d-\d\d)\W*", daty.normalizuj(t, UST)):
+                        r, x, d = m[1].split("-")
+                        DOK["daty"].setdefault(m[1], []).append((a, b))
+                        if "/" in t:  # 03/04: порядок видно лише з усього документа
+                            DOK["daty"].setdefault(f"{r}-{d}-{x}", []).append((a, b))
+        return DOK["daty"].get(v, [])
+    z = S._z(v)
+    for a, b, t in _okna(14):
+        x = S._z(t)
+        if z and (x == z or b == a + 1 and len(z) > 3 and x.endswith(z)) and not (w and w[-1][0] == a):
+            w.append((a, b))
+    if not w and pole == "currency":  # на папері лише знак: € $ £
+        znaki = [k for k, x in UST["slowniki"]["waluta"].items() if x == v]
+        w = [(a, b) for a, b, t in _okna(1) if any(k in t for k in znaki)][-1:]
+    return w
+
+
+def gdzie(wartosci: dict, miejsca: dict | None = None) -> dict:
+    """{pole: [сторінка, x0, y0, x1, y1]} для значень, які видно на сторінці."""
+    wyn, sl = {}, DOK["slowa"]
+    for p, v in wartosci.items():
+        if v is None or not (k := _kandydaci(p, v)):
+            continue
+        tu = [x for x in k if miejsca and sl[x[0]][2] == miejsca.get(p)]
+        a, b = tu[0] if tu else k[-1 if p.startswith("total_") else 0]  # суми внизу, решта вгорі
+        r = sl[a:b]
+        wyn[p] = [r[0][1], min(w[3] for w in r), min(w[4] for w in r), max(w[5] for w in r), max(w[6] for w in r)]
+    return wyn
 
 
 def js(funkcja: str, *arg: str) -> str:

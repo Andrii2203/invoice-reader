@@ -13,11 +13,15 @@
 <b>Drop PDF invoices here</b> or click to choose<span id="status" role="status">Loading the reader (about 10 MB, first time only)…</span></label>
 <p id="try"><button id="sample" disabled>Try it with 3 sample invoices</button></p>
 <section id="result" hidden>
-<p class="hint"><mark>Yellow</mark> = please check. Fix it, or press <kbd>Enter</kbd> if it is right. The next invoices with the same form will follow.</p>
-<div class="wrap"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+<nav id="tabs" aria-label="Invoices"></nav>
+<p class="hint"><mark>Yellow</mark> = please check. Click a frame to fix it, or press <kbd>Enter</kbd> if it is right. The next invoices with the same form will follow.</p>
+<div id="bar"><button id="all"></button> <button id="next"></button> <span id="missing"></span></div>
 <p id="note" role="status"></p>
+<div id="doc"></div>
+<form id="pop" hidden><label for="val" id="lab"></label><input id="val" autocomplete="off" spellcheck="false"><button id="ok">OK</button><button type="button" id="esc" class="quiet" aria-label="Close">×</button><div id="pick"></div></form>
+<h2>All invoices</h2>
+<div class="wrap"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
 <p><button id="csv">Download CSV</button> <button id="json">Download JSON</button> <button id="clear" class="quiet">Clear table</button></p>
-<iframe id="pdf" title="Selected invoice" hidden></iframe>
 </section>
 <footer>
 <p>Works with digital PDF invoices in English, German, French, Dutch and Polish. No scans or photos yet. It makes mistakes, also in cells that are not yellow, so check before you pay or book anything.</p>

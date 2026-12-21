@@ -4,7 +4,8 @@ Drop PDF invoices, get a table. It runs in the browser: files are not uploaded, 
 
 **Open it: https://andrii2203.github.io/invoice-reader/**
 
-- Yellow cells need a check. Fix one, or press Enter if it is right.
+- Every value is framed on the invoice itself. Yellow frames need a check: fix one, or press Enter if it is right.
+- Value not found? Click it or draw around it on the page and say what it is.
 - A corrected invoice becomes a template: the next invoice with the same form is read the same way. Templates stay in your browser.
 - Export to CSV or JSON.
 

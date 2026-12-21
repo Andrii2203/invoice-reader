@@ -114,7 +114,8 @@ def _tekst_kotwice(linie: list, i: int, v: str) -> list[dict]:
     return k
 
 
-def naucz(tekst: str, wzor: dict, ust: dict, kwota: re.Pattern) -> dict:
+def naucz(tekst: str, wzor: dict, ust: dict, kwota: re.Pattern, miejsca: dict[str, int] | None = None) -> dict:
+    """miejsca: {pole: numer wiersza}, коли людина показала місце на сторінці; тоді інші збіги не враховуються."""
     linie = przygotuj(tekst, ust)
     pola = {}
     for pole, v in wzor.items():
@@ -125,6 +126,8 @@ def naucz(tekst: str, wzor: dict, ust: dict, kwota: re.Pattern) -> dict:
             r = "liczba"
         kotwice = [{"typ": "stala", "wartosc": v}] if pole in STALE else []
         for i, linia in enumerate(linie):
+            if miejsca and miejsca.get(pole, i) != i:
+                continue
             if r == "tekst":
                 kotwice += _tekst_kotwice(linie, i, str(v))
                 continue
