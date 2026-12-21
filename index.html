@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Invoice reader: PDF invoices to a table, in your browser</title>
-<meta name="description" content="Drop PDF invoices and get a table. Runs in your browser, files are not uploaded. Fix a cell once and the next invoice with the same form is read the same way.">
+<meta name="description" content="Drop PDF invoices and get a table. Runs in your browser, files are not uploaded. Fix a cell once and the next invoice with the same form is read the same way. Czytnik faktur PDF po polsku.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>Invoice reader</h1>
-<p>Drop PDF invoices, get a table. Your files are not uploaded: everything runs in this browser.</p></header>
-<label id="drop"><input id="file" type="file" accept=".pdf,application/pdf" multiple>
-<b>Drop PDF invoices here</b> or click to choose<span id="status" role="status">Loading the reader (about 10 MB, first time only)…</span></label>
-<p id="try"><button id="sample" disabled>Try it with 3 sample invoices</button></p>
+<header><div id="langs"></div><h1 data-t="title"></h1>
+<p data-t="lead"></p><ol id="steps"></ol></header>
+<label id="drop"><input id="file" type="file" accept=".pdf,application/pdf,image/*" multiple>
+<b data-t="drop"></b> <span data-t="choose"></span><span id="status" role="status"></span></label>
+<p id="try"><button id="sample" disabled data-t="sample"></button></p>
 <section id="result" hidden>
 <nav id="tabs" aria-label="Invoices"></nav>
-<p class="hint"><mark>Yellow</mark> = please check. Click a frame to fix it, or press <kbd>Enter</kbd> if it is right. The next invoices with the same form will follow.</p>
+<p class="hint"><mark data-t="yellow"></mark><span data-t="hint"></span></p>
 <div id="bar"><button id="all"></button> <button id="next"></button> <span id="missing"></span></div>
 <p id="note" role="status"></p>
 <div id="doc"></div>
-<form id="pop" hidden><label for="val" id="lab"></label><input id="val" autocomplete="off" spellcheck="false"><button id="ok">OK</button><button type="button" id="esc" class="quiet" aria-label="Close">×</button><div id="pick"></div></form>
-<h2>All invoices</h2>
+<form id="pop" hidden><label for="val" id="lab"></label><input id="val" autocomplete="off" spellcheck="false"><button id="ok">OK</button><button type="button" id="esc" class="quiet">×</button><div id="pick"></div></form>
+<h2 data-t="all_h"></h2>
 <div class="wrap"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
-<p><button id="csv">Download CSV</button> <button id="json">Download JSON</button> <button id="clear" class="quiet">Clear table</button></p>
+<p><button id="csv" data-t="csv"></button> <button id="json" data-t="json"></button> <button id="clear" class="quiet" data-t="clear"></button></p>
 </section>
 <footer>
-<p>Works with digital PDF invoices in English, German, French, Dutch and Polish. No scans or photos yet. It makes mistakes, also in cells that are not yellow, so check before you pay or book anything.</p>
-<p>What it learns, including seller names and bank account numbers, stays in this browser. <button id="forget" class="quiet">Forget what it learned</button></p>
-<p>Something read wrong? <a href="https://github.com/Andrii2203/invoice-reader/issues/new">Tell me</a>, but do not attach real invoices: issues are public. <a href="https://github.com/Andrii2203/invoice-reader">Source code</a></p>
+<p data-t="foot1"></p>
+<p><span data-t="foot2"></span> <button id="forget" class="quiet" data-t="forget"></button></p>
+<p><span data-t="wrong"></span> <a href="https://github.com/Andrii2203/invoice-reader/issues/new" data-t="tell"></a><span data-t="foot3"></span> <a href="https://github.com/Andrii2203/invoice-reader" data-t="src"></a></p>
 </footer>
 <script type="module" src="app.js"></script>
 </body></html>

@@ -31,6 +31,7 @@ def znajdz(tekst: str, spec: dict, ust: dict, kwota: re.Pattern) -> tuple[dict, 
     pomin = re.compile("(?i)" + "|".join(map(fraza, spec["pomin"])))
     n, t, g, z = (_kandydaci(tekst, kwoty, spec[k], spec["okno"], pomin) for k in ("netto", "podatek", "brutto", "znizka"))
     wszystkie = {v for _, v in kwoty}
+    maks_kwota = max(wszystkie)
     dl, maks = max(1, len(tekst)), spec["najwyzsza_stawka"]
     po_n, po_t = {}, {}
     for zb, kand in ((po_n, n), (po_t, t)):
@@ -64,6 +65,10 @@ def znajdz(tekst: str, spec: dict, ust: dict, kwota: re.Pattern) -> tuple[dict, 
                     najl, trojka = ocena, (vn, vt, vg, p)
     if trojka:
         return dict(zip(("netto", "podatek", "brutto"), trojka)), True, trojka[3]
+    # підписи відірвані від чисел (заголовок таблиці): три суми поспіль, де нетто + ПДВ = брутто і ПДВ = нетто × надрукована ставка
+    for (_, vn), (_, vt), (p, vg) in zip(kwoty[-3::-1], kwoty[-2::-1], kwoty[::-1]):
+        if vt > 0 and vg == maks_kwota and abs(vn + vt - vg) < 0.015 and any(r and abs(vn * r - vt) < 0.015 for r in procenty):
+            return {"netto": vn, "podatek": vt, "brutto": vg}, True, p
     najp = lambda k: max(k, key=lambda p: k[p][0] + p / dl) if k else None
     pn, pt, pg = map(najp, (n, t, g))
     w = {"netto": n[pn][1] if n else None, "podatek": t[pt][1] if t else None, "brutto": g[pg][1] if g else None}
@@ -72,6 +77,10 @@ def znajdz(tekst: str, spec: dict, ust: dict, kwota: re.Pattern) -> tuple[dict, 
         for _, vt, _ in t.values():
             if 0 < vt < vg and w["netto"] in (None, vg) and any(r and abs(vg - vg / (1 + r) - vt) < 0.02 for r in procenty):
                 return {"netto": round(vg - vt, 2), "podatek": vt, "brutto": vg}, True, p
+    # касовий чек: рядки ставок у сумі дають надрукований загальний податок
+    if g and 2 <= len(stawki) <= 4 and w["netto"] in (None, w["brutto"]) and any(abs(v - sum(stawki)) < 0.005 for _, v, _ in t.values()):
+        vt = round(sum(stawki), 2)
+        return {"netto": round(w["brutto"] - vt, 2), "podatek": vt, "brutto": w["brutto"]}, True, pg
     # «ціни містять 20% ПДВ», податок не надруковано: рахується з підсумку
     m = re.search(spec["w_cenie"], tekst)
     r = float(next(filter(None, m.groups())).replace(",", ".")) / 100 if m else 0
@@ -84,7 +93,7 @@ def znajdz(tekst: str, spec: dict, ust: dict, kwota: re.Pattern) -> tuple[dict, 
         return {"netto": None, "podatek": None, "brutto": w["brutto"]}, False, pg
     if 2 <= len(stawki) <= 4:
         w["podatek"] = round(sum(stawki), 2)
-    if g and w["brutto"] in {v for _, v, _ in n.values()} and not any(v > 0 for _, v, _ in t.values()):
+    if g and w["brutto"] in {v for _, v, _ in n.values()} and (not any(v > 0 for _, v, _ in t.values()) or procenty and not any(procenty)):
         return {"netto": w["brutto"], "podatek": 0.0, "brutto": w["brutto"]}, True, pg
     if g and not t and not z:  # податку в документі немає взагалі
         return {"netto": w["brutto"], "podatek": 0.0, "brutto": w["brutto"]}, False, pg

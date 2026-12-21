@@ -47,11 +47,57 @@ def wczytaj_typy(config: Path = KONFIG, dodatkowe: Iterable[str] = ()) -> list[d
     return [przygotuj_typ(typy[nazwa], ust) for nazwa in sorted(typy)]
 
 
+SPRZ, NAB = r"(?:sprzedawca|seller|vendor|supplier|verkäufer|lieferant|vendeur|fournisseur)", r"(?:nabywca|buyer|bill to|käufer|acheteur|kunde)"
+NAGLOWEK = re.compile(rf"(?im)^[ \t]*(?:{SPRZ}[ \t]*:?[ \t]+(?={NAB}[ \t]*:?[ \t]*$)|{NAB}[ \t]*:?[ \t]+(?={SPRZ}[ \t]*:?[ \t]*$))")
+LINII_KOLUMN = 9
+
+
+def _kolumny(tp) -> str:
+    """Текст сторінки. Під заголовком «Sprzedawca: Nabywca:» проміжок між колонками стає табуляцією (рядки ті самі)."""
+    tekst = tp.get_text_range()
+    wynik = tekst.replace("\r", "").replace("\ufffe", "-")
+    m = NAGLOWEK.search(tekst.replace("\r", " "))
+    if not m or tp.count_chars() != len(tekst):
+        return wynik
+    x2, znaki, poz = tp.get_charbox(m.end())[0], list(tekst), m.end()
+    for k in range(LINII_KOLUMN):
+        a = m.start() if k == 0 else tekst.find("\n", poz) + 1
+        if k and not a:
+            break
+        b = tekst.find("\n", a)
+        b = len(tekst) if b < 0 else b
+        ramki = [(i, tp.get_charbox(i)) for i in range(a, b) if not tekst[i].isspace()]
+        lewe, prawe = [i for i, r in ramki if r[0] < x2 - 3], [i for i, r in ramki if r[0] >= x2 - 3]
+        if lewe and prawe and max(lewe) < min(prawe) and " " in tekst[max(lewe):min(prawe)]:
+            znaki[min(prawe) - 1] = "\t"
+        elif prawe and not lewe:
+            znaki[min(prawe)] = "\t" + znaki[min(prawe)]
+        elif lewe and prawe:
+            break
+        poz = max(a, b)
+    return "".join(znaki).replace("\r", "").replace("\ufffe", "-")
+
+
+def _rozdziel(tekst: str) -> str:
+    """Дві колонки з табуляцією → спершу ліва, потім права."""
+    linie, i = tekst.split("\n"), 0
+    while i < len(linie):
+        if "\t" in linie[i] and NAGLOWEK.match(linie[i].replace("\t", " ")):
+            j = i
+            while j < len(linie) and "\t" in linie[j]:
+                j += 1
+            pary = [x.split("\t", 1) for x in linie[i:j]]
+            linie[i:j] = [s for k in (0, 1) for p in pary if (s := p[k].strip())]
+            i = j
+        i += 1
+    return "\n".join(linie)
+
+
 def _strony(pdf: Path) -> list[str]:
     # PDFium (двигун Chrome) менше розриває слова, ніж pypdf
     dokument = pdfium.PdfDocument(pdf)
     try:
-        return [s.get_textpage().get_text_range().replace("\r", "").replace("\ufffe", "-") for s in dokument]
+        return [_kolumny(s.get_textpage()) for s in dokument]
     finally:
         dokument.close()
 
@@ -100,6 +146,7 @@ def klasyfikuj(tekst: str, typy: list[dict], ust: dict) -> dict | None:
 def wyciagnij(tekst: str, typ: dict, dziennik: list | None = None) -> dict:
     wynik, zamkniete = pusty(typ["szablon"]), set()
     if typ.get("daty_iso"):
+        tekst = _rozdziel(tekst) if "\t" in tekst else tekst
         tekst = daty.normalizuj(re.sub(r"[ \t\u00a0\u202f]+", " ", tekst), typ["_ust"])
     for wzorzec, zamiana in typ["_zamiany"]:
         tekst = wzorzec.sub(zamiana, tekst)

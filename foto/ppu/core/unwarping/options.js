@@ -1,0 +1,1 @@
+export function checkUnwarpingOptions({flatLimitDegrees}={}){if(flatLimitDegrees===undefined)return;if(!Number.isFinite(flatLimitDegrees)||flatLimitDegrees<0){throw new Error(`unwarping.flatLimitDegrees must be a number of 0 or more, got ${flatLimitDegrees}.`)}}

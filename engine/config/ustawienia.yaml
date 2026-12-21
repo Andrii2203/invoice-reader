@@ -139,6 +139,10 @@ warianty_liter: {ą: a, ć: c, ę: e, ł: lt, ń: n, ó: o, ś: s, ź: z, ż: z}
 poprawki_ocr:
   # „Sp. z 0.0.”, „Sp. z 0.o.” -> „Sp. z o.o.”: OCR myli literę o z cyfrą 0 w formie prawnej.
   - ['(?<=\bz )[o0]\.\s?[o0]\.', 'o.o.']
+  # Paragon: „SP.Z 0.0” bez ostatniej kropki; „Nabyucai” -> „Nabyuca:”; „SUMA PIN” / „SUMA PILN” -> „SUMA PLN” (zdjęcia w przeglądarce 21.12).
+  - ['(?i)(?<=\bSP\.Z )[o0]\.\s?[o0]\b\.?', 'O.O.']
+  - ['(?im)^(naby[wu]ca|sprzedawca)[i1l;!]$', '\g<1>:']
+  - ['\bSUMA P[IL1]{1,2}N\b', 'SUMA PLN']
   # „2026/BZP o0692455/03” -> „2026/BZP 00692455/03”: litera o zamiast cyfry 0 na początku numeru BZP.
   - ['(?<=BZP)(\s?)[oO](?=\d)', '\g<1>0']
   # „Lódź” -> „Łódź”: OCR gubi kreskę w Ł (skany UZP, nagłówek pisma i adresy).

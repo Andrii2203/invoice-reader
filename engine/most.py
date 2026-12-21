@@ -2,23 +2,23 @@
 import ctypes, json, re
 from pathlib import Path
 import pypdfium2 as pdfium, pypdfium2.raw as raw
-from silnik import daty, szablony as S
+from silnik import daty, ocr, pipeline, szablony as S
+from silnik.pola import _iban
 from silnik.pipeline import klasyfikuj, tekst_pdf, ustawienia, wczytaj_typy, wyciagnij
 
 UST, TYPY = ustawienia(), wczytaj_typy()
 KW = re.compile(UST["wzorce"]["KWOTA"])
 POLA = ["number", "issue_date", "due_date", "seller_name", "seller_vat", "buyer_name", "buyer_vat", "iban",
         "currency", "total_net", "total_tax", "total_gross"]
-POWODY = {"brak": "Not found", "dwa odczyty": "Two readings disagree", "sumy się nie zgadzają": "Net + tax does not equal the total",
-          "niepewne": "Not sure"}
+POWODY = {"brak": "none", "dwa odczyty": "two", "sumy się nie zgadzają": "sums", "niepewne": "unsure"}  # тексти в lang.js
 
 
 def otworz(sciezka: str) -> dict:
     try:
         tekst = tekst_pdf(Path(sciezka), UST, ocr=False)
     except Exception as e:
-        return {"error": "Password-protected PDF" if "assword" in str(e) else "Cannot open this PDF"}
-    return {"text": tekst} if len(tekst.strip()) >= 20 else {"error": "Scanned PDF: no text inside, cannot be read yet"}
+        return {"error": "password" if "assword" in str(e) else "open"}
+    return {"text": tekst} if len(tekst.strip()) >= 20 else {"error": "scan"}
 
 
 def czytaj(tekst: str, szablony: list[dict]) -> dict:
@@ -32,18 +32,34 @@ def czytaj(tekst: str, szablony: list[dict]) -> dict:
     for p in (sz or {}).get("puste", []):  # людина підтвердила, що цього поля на бланку немає
         if w.get(p) is None:
             zolte.pop(p, None)
+    n, t, g = (w.get(p) for p in S.SUMY)
+    if None not in (n, t, g) and abs(n + t - g) < 0.015:  # сходяться між собою, але документ цього не підтверджує
+        zolte = {p: "niepewne" if z == "sumy się nie zgadzają" else z for p, z in zolte.items()}
     return {"values": {p: w.get(p) for p in POLA}, "check": {p: POWODY[z] for p, z in zolte.items()}, "known": sz is not None, "invoice": bool(typ)}
 
 
 def wartosc(pole: str, s: str):
-    """Те, що ввела людина → значення рушія."""
+    """Те, що ввела чи обвела людина → значення рушія; {"bad": …} — таке поле цим бути не може."""
     s = s.strip()
     if not s:
         return None
     if pole.startswith("total_"):
         x = S._dowolna(s)
-        return s if x is None else x
-    return daty.normalizuj(s, UST) if pole.endswith("_date") else s
+        return {"bad": "amount"} if x is None or len(KW.findall(s)) > 1 else x
+    if pole.endswith("_date"):
+        d = set(S.DATA.findall(daty.normalizuj(s, UST)))
+        return d.pop() if len(d) == 1 else {"bad": "date"}
+    if pole == "currency":
+        mapa = {k.lower(): v for k, v in UST["slowniki"]["waluta"].items()}
+        for x in re.findall(r"[^\W\d_]+|[$€£₹]", s.lower()):
+            if k := mapa.get(x) or ("PLN" if re.fullmatch(r"z[lł]ot\w*", x) else "EUR" if x == "euro" else None):
+                return k
+        return s.upper() if re.fullmatch(r"[A-Za-z]{3}", s) else {"bad": "currency"}
+    if pole == "number":  # обведено разом із підписом
+        return re.sub(r"^(?:(?i:lp|nr|no|numer|number|faktura|invoice|rechnung|facture|factuur)\b[\s.:#°]*)+(?=\S*\d)", "", s)
+    if pole.endswith("_vat"):
+        return re.sub(r"^(?i:nip|vat(?: ?(?:id|no|nr|reg))*|ust-?id(?:nr)?|btw|tva)\b[\s.:#-]*(?=\S*\d)", "", s)
+    return (_iban(UST, s) or s) if pole == "iban" else s
 
 
 def naucz(tekst: str, pewne: dict, miejsca: dict | None = None) -> dict:
@@ -69,7 +85,7 @@ MAX_STRON = 20
 
 def pokaz(sciezka: str) -> dict:
     """Відкриває документ для показу. Слово: [текст, сторінка, рядок рушія, x0, y0, x1, y1], координати — частки сторінки."""
-    if DOK:
+    if DOK.get("pdf"):
         DOK["pdf"].close()
     pdf = pdfium.PdfDocument(Path(sciezka).read_bytes())
     slowa, strony, linia = [], [], 0
@@ -98,6 +114,38 @@ def pokaz(sciezka: str) -> dict:
         linia += 1
     DOK.update(pdf=pdf, slowa=slowa, daty=None)
     return {"pages": strony, "total": len(pdf), "words": slowa}
+
+
+def zdjecie(strony: list[dict]) -> dict:
+    """Рядки, прочитані на фото чи скані → той самий вигляд, що й pokaz(): текст рушія і слова з місцями."""
+    wiersze, slowa = [], []
+    for nr, s in enumerate(strony):
+        k, x2, zostalo = s["lines"], None, 0
+        for w in ocr._grupuj([x[0] for x in k], [x[1] for x in k], UST["liczby"]["TOLERANCJA_WIERSZA"]) if k else []:
+            linia = []
+            for (lg, pg, pd, ld), t in (k[i] for i in w):
+                t = ocr._popraw(t, UST["poprawki_ocr"])
+                for m in re.finditer(r"\S+", t):
+                    a, b = m.start() / len(t), m.end() / len(t)
+                    rogi = [(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u) for p, q in ((lg, pg), (ld, pd)) for u in (a, b)]
+                    linia.append((m[0], [f(r[o] for r in rogi) / s[z] for f in (min, max) for o, z in ((0, "w"), (1, "h"))]))
+            tekst = " ".join(t for t, _ in linia)
+            if m := pipeline.NAGLOWEK.search(tekst + " "):  # dwie kolumny: sprzedawca i nabywca obok siebie, tak samo jak w PDF
+                x2, zostalo = linia[len(tekst[:m.end()].split())][1][0] if len(tekst[:m.end()].split()) < len(linia) else None, pipeline.LINII_KOLUMN
+            if x2 is not None and zostalo:
+                zostalo -= 1
+                lewe, prawe = ([t for t, r in linia if (r[0] < x2 - 0.01) == lewa] for lewa in (True, False))
+                if prawe:
+                    tekst = " ".join(lewe) + "\t" + " ".join(prawe)
+            slowa += [[t, nr, len(wiersze), *(round(v, 5) for v in r)] for t, r in linia]
+            wiersze.append(tekst)
+    return {"text": "\n".join(wiersze), "words": slowa, "pages": [round(s["h"] / s["w"], 5) for s in strony]}
+
+
+def pokaz_zdjecie(slowa: list) -> None:
+    if DOK.get("pdf"):
+        DOK["pdf"].close()
+    DOK.update(pdf=None, slowa=slowa, daty=None)
 
 
 def _na_ekran(s, x0, y0, x1, y1) -> list[float]:
@@ -144,6 +192,8 @@ def _kandydaci(pole: str, v) -> list[tuple[int, int]]:
                             DOK["daty"].setdefault(f"{r}-{d}-{x}", []).append((a, b))
         return DOK["daty"].get(v, [])
     z = S._z(v)
+    if pole == "iban" and z not in S._z("".join(x[0] for x in DOK["slowa"])):  # на папері рахунок без «PL»
+        z = z[2:]
     for a, b, t in _okna(14):
         x = S._z(t)
         if z and (x == z or b == a + 1 and len(z) > 3 and x.endswith(z)) and not (w and w[-1][0] == a):

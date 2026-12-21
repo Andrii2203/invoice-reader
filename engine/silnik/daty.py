@@ -21,7 +21,7 @@ def normalizuj(tekst: str, ust: dict) -> str:
                pod(lambda m: _iso(m[3], nazwy[m[2].lower()], m[1])), t, flags=re.M)
     t = re.sub(rf"(?i)(?<!\w)({alt})\.?\s*(\d\d?)(?:st|nd|rd|th)?,?\s*(\d{{4}})(?!\d)",
                pod(lambda m: _iso(m[3], nazwy[m[1].lower()], m[2])), t)
-    num = r"(?<![\d/.\-])(\d\d?)([/.\-])(\d\d?)\2(\d{4}|\d\d)(?![\d/\-]|\.\d)"
+    num = r"(?<![\d/.\-])(?<!(?i:nr:))(?<!(?i:nr: ))(\d\d?)([/.\-])(\d\d?)\2(\d{4}|\d\d)(?![\d/\-]|\.\d)"
     pary = [(int(m[1]), int(m[3])) for m in re.finditer(num, t) if m[2] == "/"]
     # 03/04/2025: місяць перший лише якщо це видно з інших дат документа або адреса зі США («OH 43220»)
     mdy = any(b > 12 for _, b in pary) or (not any(a > 12 for a, _ in pary) and bool(re.search(r"\b[A-Z]{2},? \d{5}(?:-\d{4})?\b", t))

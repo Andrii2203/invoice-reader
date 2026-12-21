@@ -1,0 +1,2 @@
+function median(values){return[...values].sort((a,b)=>a-b)[values.length>>1]??0}export function codeText(lines){let widths=lines.flat().flatMap(({text,box})=>text.length>0?[box.width/text.length]:[]);let characterWidth=median(widths);let starts=lines.map((line)=>Math.min(...line.map((item)=>item.box.x)));let left=Math.min(...starts);return lines.map((line,i)=>{let indent=characterWidth>0?Math.round((starts[i]-left)/characterWidth):0;return" ".repeat(indent)+line.map((item)=>item.text).join(" ")}).join(`
+`)}

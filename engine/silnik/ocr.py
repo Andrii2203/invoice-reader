@@ -20,21 +20,26 @@ def _srodek(ramka) -> tuple[float, float]:
     return sum(p[0] for p in ramka) / len(ramka), sum(p[1] for p in ramka) / len(ramka)
 
 
-def _wiersze(ramki, teksty, tolerancja: float) -> str:
+def _grupuj(ramki, teksty, tolerancja: float) -> list[list[int]]:
+    """Numery ramek ułożone w wiersze, od góry i od lewej."""
     # skan bywa przekrzywiony: y liczymy wzdłuż nachylenia linii tekstu
     nachylenie = tan(median(atan2(pg[1] - lg[1], pg[0] - lg[0]) for lg, pg, _, _ in ramki))
     elementy = []
     for ramka, tekst in zip(ramki, teksty):
         x, y = _srodek(ramka)
         lg, _, _, ld = ramka
-        elementy.append((y - x * nachylenie, ld[1] - lg[1], lg[0], tekst))
+        elementy.append((y - x * nachylenie, ld[1] - lg[1], lg[0], tekst, len(elementy)))
     wiersze = []
-    for y, wysokosc, x, tekst in sorted(elementy):
+    for y, wysokosc, x, tekst, nr in sorted(elementy):
         if wiersze and y - wiersze[-1][0] <= wysokosc * tolerancja:
-            wiersze[-1][1].append((x, tekst))
+            wiersze[-1][1].append((x, tekst, nr))
         else:
-            wiersze.append((y, [(x, tekst)]))
-    return "\n".join(" ".join(t for _, t in sorted(w)) for _, w in wiersze)
+            wiersze.append((y, [(x, tekst, nr)]))
+    return [[nr for *_, nr in sorted(w)] for _, w in wiersze]
+
+
+def _wiersze(ramki, teksty, tolerancja: float) -> str:
+    return "\n".join(" ".join(teksty[nr] for nr in w) for w in _grupuj(ramki, teksty, tolerancja))
 
 
 def _popraw(tekst: str, poprawki: list) -> str:

@@ -72,6 +72,8 @@ DL_IBAN = {"AT": 20, "BE": 16, "CH": 21, "CZ": 24, "DE": 22, "DK": 18, "ES": 24,
 def _iban(ust: dict, s: str) -> str | None:
     """Лише з правильною контрольною сумою (ISO 13616); зайвий хвіст відтинається."""
     s = re.sub(r"\s", "", s)
+    if re.fullmatch(r"\d{26}", s):  # польський рахунок без «PL»
+        s = "PL" + s
     for k in [DL_IBAN.get(s[:2], 0)]:
         if len(s) >= k > 0 and int("".join(str(int(c, 36)) for c in s[4:k] + s[:4])) % 97 == 1:
             return s[:k]
