@@ -1,0 +1,116 @@
+typ: faktura
+opis: Фактура, кредит-нота (EN, DE, FR, NL, PL)
+wspolne_wykluczenia: false
+daty_iso: true
+zamiany:
+- ['Br uttosumme', 'Bruttosumme']
+- ['Ver käufer', 'Verkäufer']
+- ['Gr und', 'Grund']
+- ['^(Herrn?|Frau|Mr\.?|Mrs\.?)[ ]*\n', '\1 ']
+znaczniki:
+- [faktura, rechnung, facture, invoice, factuur, gutschrift, avoir, credit note, creditnote]
+- [vat, ust, mwst, steuer, tva, tax, btw, nip]
+- [razem, gesamt, summe, total, betrag, totaal, do zapłaty]
+wzorce:
+  VATID: '(?:ATU\d{8,9}|BE ?[01]\d{9}|DE ?\d{3} ?\d{3} ?\d{3}|FR ?[0-9A-Z]{2} ?\d{3} ?\d{3} ?\d{3}|GB ?\d{3} ?\d{4} ?\d{2}|NL ?\d{9}B\d{2}|PL ?\d{10}|IT ?\d{11}|ES ?[A-Z0-9]\d{7}[A-Z0-9]|[A-Z]{2}\d{8,12})(?![0-9])'
+  FORMA: '(?:GmbH(?: ?& ?Co\.?(?: ?(?:KG|OHG))?)?|AG|KG|OHG|UG|AS|A/S|e\. ?K\.|e\. ?V\.|SARL|SAS|SA|EURL|\(Pty\) Ltd|Ltd\.?|Limited|LLC|Inc\.?|Corp\.?|Co|CC|PLC|plc|LLP|B\.?V\.?|N\.V\.|S\.A\.|S\.p\.A\.|[Ss]p\. ?z ?o\. ?o\.|spółka akcyjna)'
+  ISO: '\d{4}-\d\d-\d\d(?!\d)'
+  NUMER: '(?!{ISO})(?=[^\s]*\d)[#A-Za-z0-9][A-Za-z0-9./_-]*[A-Za-z0-9]'
+  TYTUL: '(?i:(?:tax |cash |commercial |pro ?forma |vat )?invoice|credit note|statement|rechnung|facture|factuur|faktura(?: vat)?|gutschrift|avoir)'
+  SPRZEDAWCA: '(?i:verkäufers?|lieferant|rechnungsersteller|seller|vendor|supplier|sprzedawca|vendeur|fournisseur|rechnungssteller)'
+  NABYWCA: '(?<![\w-])(?i:käufers?|rechnungsempfänger|buyer|bill(?:ed)? to|credit to|invoiced? to|sold to|customer|client|facturé à|adresse de facturation|nabywca|billing address|kunde|klant)(?![\w-])'
+  SMIECI: '(?:[ \t]*(?:Nummer|Globale Nummer|GLN|Käuferreferenz|Kennung|Number|ID)[^\n]*\n)*'
+  WAL: '(?:US\$|N\$|\$|€|£|ZK|zł|₹|Rs\.?|(?<![A-Za-z])(?:EUR|USD|GBP|PLN|CHF|ZAR|NAD|ZMW|INR|SEK|NOK|DKK|CZK|R|K)(?![A-Za-z]))'
+  SUMA: '(?i:grand total|total credit|total due|amount due|balance due|total payable|total ttc|zahlbetrag|gesamtbetrag|rechnungsbetrag|bruttosumme|do zapłaty|totaal|total)'
+szablon:
+  {number: null, issue_date: null, due_date: null, currency: null, seller_name: null, seller_vat: null, buyer_name: null,
+   buyer_vat: null, iban: null, total_net: null, total_tax: null, total_gross: null, totals_check: null}
+sumy:
+  pola: {netto: total_net, podatek: total_tax, brutto: total_gross, zgodne: totals_check, waluta: currency}
+  okno: 70
+  najwyzsza_stawka: 0.3
+  pomin: [gesamtbetrag der, total qty, total items, tax id, vat reg, vat no, vat id, tax invoice, tax date, ust-id, ust.-id, ust. %, usst]
+  znizka: [discount, rebate, rabatt, remise, korting, rabat, nachlass, less, credit]
+  netto_z_podatkiem: '(?i)(?:subtotal|sub total|zwischensumme)[^\n]{0,4}(?:incl|inkl)'
+  dolar: {NAD: 'Namibia|\.na\b|\+264', AUD: 'Australia|\bABN\b|\.au\b', CAD: 'Canada|\.ca\b', NZD: 'New Zealand|\.nz\b', SGD: 'Singapore|\.sg\b'}
+  w_cenie: '(?i)(?:incl\w*|inkl\w*|contain\w*)[^\n%]{0,15}?(\d{1,2}(?:[.,]\d)?) ?% ?(?:VAT|MwSt|USt|TVA|BTW|GST|tax)|(?:VAT|MwSt|USt|TVA|BTW|GST)[^\n%]{0,6}?(\d{1,2}) ?%[^\n]{0,6}incl'
+  netto: [total exclusive, rechnungssumme netto, net amount, rechnungssumme ohne ust., summe netto, gesamt netto, total excl vat, total excl. vat, total excluding vat, exclusief btw, total ht, montant ht, razem netto, wartość netto, nettobetrag, net total, total net, subtotal, sub total, sub-total, subtotaal, zwischensumme, nettosumme, gesamtsumme, positionssumme, netto, net]
+  podatek: [summe umsatzsteuer, gesamtsteuerbetrag, steuerbetrag, total tva, total vat, vat total, vat amount, sales tax, umsatzsteuerbetrag, mwst-betrag, montant tva, kwota vat, zuzügl. ust, umsatzsteuer, mehrwertsteuer, mwst, ust, tva, btw, vat, tax, gst]
+  brutto: [total invoice amount payable, rechnungssumme brutto, total (vat inclusive), total inclusive, factuur totaal, due payable, bruttosumme, total ttc, grand total, total credit, total incl vat, total incl. vat, total including vat, summe inkl. ust, total amount due, rechnungsbetrag, razem brutto, gesamtbetrag, bruttobetrag, endbetrag, invoice total, total due, amount due, total payable, do zapłaty, zahlbetrag, gesamtsumme, totaal, total, gesamt, balance due, brutto]
+pola:
+  number:
+    pierwszenstwo: true
+    wzorce:
+    - '(?i:rechnung|gutschrift|korrektur)(?:(?!Bestellung|gemäß|Auftrag)[^\n])* ?Nr\. ?({NUMER})\s+vom'
+    - '(?i:rechnungsnummer|rechnungs-?\s?nr\.?|beleg-?\s?(?:nr|nummer)\.?|(?:invoice|credit\s*memo)\s*(?:number|no\.?|nr\.?|#)|credit\s*note\s*(?:number|no\.?|#)|factuurnummer|num[ée]ro de facture|(?:numer|nr) faktury|document\s*(?:number|no\.?))[ \t]*[:.]*\s*({NUMER})'
+    - '(?i:rechnung|invoice|facture|avoir|gutschrift|faktura(?: vat)?|factuur|credit note|korrektur)[ \t]*(?i:nr\.?|no\.?|n°|#|:)*[ \t]*({NUMER})'
+    - '({NUMER})(?i:factuurnummer|invoice number|rechnungsnummer)'
+    - '(?:^|\s)(?:No|Nr|N°)\.?[ \t]*:?[ \t]*({NUMER})'
+    - '(?i:^\s*(?:tax )?invoice)\s*\n\s*({NUMER})\s*$'
+  issue_date:
+    pierwszenstwo: true
+    wzorce:
+    - '(?i:rechnungsdatum|beleg-?\s?datum|invoice\s*date|credit\s*(?:note\s*)?date|date de facture|date d.émission|factuurdatum|data wystawienia|date of issue|issue date|tax date)[ \t]*:?\s*({ISO})'
+    - '({ISO})[ \t]*(?i:factuurdatum|invoice date)'
+    - '(?i:rechnung|gutschrift|korrektur)[^\n]* Nr\. ?[^\n]*?\s*vom\s*({ISO})'
+    - '(?i:issued at|issued on)\s*({ISO})'
+    - '({ISO}) Nr\. [^\n]* vom'
+    - '(?<![A-Za-z] )(?i:\bdate|\bdatum|\bdata)[ \t]*:?\s*({ISO})'
+    - '\bvom ({ISO})'
+    - '({ISO})'
+  due_date:
+    pierwszenstwo: true
+    wzorce:
+    - '(?i:fälligkeitsdatum|fällig(?: am| bis)?|fälligkeit|due\s*date|payment\s*due(?: date)?|due(?: by| on)?|date d.échéance|échéance|vervaldatum|termin płatności|pay by|payable by|zahlbar bis(?: zum)?|bis zum|netto bis|remit until)[ \t]*:?\s*({ISO})'
+    - 'Beschreibung Fälligkeit Teilzahlung\s*\n(?:[^\n]*\n){0,3}?[^\n]*?({ISO})'
+  currency:
+    pierwszenstwo: true
+    slownik: waluta
+    wzorce:
+    - '(?i:currency|währung|devise|valuta|waluta)[ \t]*:?\s*({WAL})'
+    - '^[ \t]*{SUMA}[^\n\d]{0,25}?\s?[-(]?\s?({WAL})\s?[-(]?\s?\d'
+    - '^[ \t]*{SUMA}[^\n\d]{0,25}\s?{KWOTA}\s?({WAL})'
+    - '({WAL})\s?-?{KWOTA}'
+    - '{KWOTA}\s?({WAL})'
+    - '(?<![A-Z])(EUR|USD|GBP|PLN|CHF|ZAR|NAD|ZMW|INR)(?![A-Z])'
+    - '(€|£|\$|zł)'
+  seller_name:
+    pierwszenstwo: true
+    odrzuc: '(?i:stylesheet|^page\b|^date\b|www\.|@|^\W*\d[\d\W]*$)'
+    utnij: ['{KONIEC_NAZWY}', '\s+{TYTUL}\b', '\s+(?i:invoice\s*(?:no|number|date)|credit note|date|no)\b\.?\s*:?', '\s[-|●•]\s']
+    wzorce:
+    - '{SPRZEDAWCA}[^\n]*\n{SMIECI}[ \t]*(?:Firmenname|Name|Nazwa):[ \t]*([^\n]+)'
+    - '{SPRZEDAWCA}[ \t]*:?[ \t]*\n{SMIECI}[ \t]*([^\n:]+)\n'
+    - '\A(?:[^\n]*\n){1,3}?({WIELKA}[^\n:,]{1,60}? {FORMA})[ \t]*$'
+    - '\A\s*(?:{TYTUL}[ \t]*\n\s*)?(?:{TYTUL}[ \t]+)?([^\n:]{2,60}?{FORMA})(?![A-Za-z])'
+    - '\A\s*(?:{TYTUL}[ \t]*\.?\n\s*)+([^\n:]{3,70})'
+    - '\A\s*(?:[A-Z]{1,3}\n)?({WIELKA}[^\n:\d]{3,60})\n[^\n]*\d'
+    - '({WIELKA}[^\n,;:|•·●]{1,60}? {FORMA})(?![A-Za-z])'
+    - '\A\s*([^\n:]{3,60})\n'
+  seller_vat:
+    pierwszenstwo: true
+    format: bez_spacji
+    wzorce:
+    - '{SPRZEDAWCA}[\s\S]{0,400}?(?i:umsatzsteuer|mwst|ust|vat|tva|nip)[^\n\d]{0,25}?({VATID})'
+    - '(?i:umsatzsteuer|mwst|ust|vat|tva|nip|btw)[^\n\d]{0,25}?({VATID})'
+    - '({VATID})(?=\s?BTW)'
+  buyer_name:
+    pierwszenstwo: true
+    rozne_od: seller_name
+    odrzuc: '(?i:^[\d\W]+$|^rechnungsersteller|^art-nr)'
+    utnij: ['{KONIEC_NAZWY}', '\s+Beträge in', '\s+(?i:invoice\s*(?:no|number|date)|due|date)\b\s*:']
+    wzorce:
+    - '{NABYWCA}[^\n]*\n{SMIECI}[ \t]*(?:Firmenname|Name|Nazwa):\s*([^\n]+)'
+    - '(?i:rechnungsempfänger)[^\n:]*\d\n([^\n:]+)'
+    - '{NABYWCA}[ \t]*:?[ \t]*\n{SMIECI}[ \t]*([^\n:]+)'
+    - '{NABYWCA}[ \t]*:[ \t]*([^\n:]+)'
+    - '^[^\n]*[●•·|][^\n]*\n([^\n:|]{3,60})\n[^\n]*\d[^\n]*\n(?:[A-Z]{1,2}[- ])?\d{4,5}'
+    - '^[ \t]*([^\n:|,]{3,60})\n(?:[^\n]{3,60}\n){1,2}[ \t]*(?:[A-Z]{1,2}[- ])?\d{4,5} {WIELKA}'
+  buyer_vat:
+    pierwszenstwo: true
+    rozne_od: seller_vat
+    format: bez_spacji
+    wzorce:
+    - '(?i:tva client|ust-id(?:nr)?\.? (?:kunde|käufer)|nip nabywcy|customer vat)[^\n\d]{0,20}?({VATID})'
+    - '{NABYWCA}[\s\S]{0,400}?(?i:umsatzsteuer|mwst|ust|vat|tva|nip)[^\n\d]{0,25}?({VATID})'
+  iban: {wzorce: ['(?<![A-Z0-9])((?:AT|BE|CH|CZ|DE|DK|ES|FI|FR|GB|IE|IT|LU|NL|NO|PL|PT|SE|SK)\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[0-9]{1,3})?)(?![0-9])'], format: iban}
