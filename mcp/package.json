@@ -1,0 +1,52 @@
+{
+  "name": "invoice-reader-mcp",
+  "version": "0.1.0",
+  "mcpName": "io.github.Andrii2203/invoice-reader",
+  "type": "module",
+  "description": "Local MCP server that reads PDF invoices into fields and line items and saves Excel, CSV or JSON.",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "invoice",
+    "invoice-reader",
+    "pdf",
+    "pdf-to-excel",
+    "invoice-data-extraction",
+    "accounts-payable",
+    "offline"
+  ],
+  "license": "MIT",
+  "homepage": "https://andrii2203.github.io/invoice-reader/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Andrii2203/invoice-reader.git",
+    "directory": "mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/Andrii2203/invoice-reader/issues"
+  },
+  "bin": {
+    "invoice-reader-mcp": "server.mjs"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0"
+  },
+  "files": [
+    "server.mjs",
+    "reader.mjs",
+    "assets",
+    "THIRD_PARTY.md"
+  ],
+  "scripts": {
+    "test": "node test.mjs",
+    "pakiet": "node pakiet.mjs"
+  }
+}

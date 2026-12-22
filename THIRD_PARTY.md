@@ -14,7 +14,7 @@
 | bidi-js, bundled in `pozycje.js` | MIT | https://github.com/lojjic/bidi-js |
 | PP-OCRv6 small models (PaddleOCR) | Apache-2.0 | https://huggingface.co/snowfluke/ppu-paddle-ocr-models |
 
-In `foto/ppu` only the import paths were changed, so that everything loads from this site. `pozycje.js` contains a changed copy of parts of invoice-extractor: Polish column names, several Excel sheets. The other files are unmodified. License texts are inside the `.whl` archives and in `foto/`.
+In `foto/ppu` only the import paths were changed, so that everything loads from this site. `pozycje.js` contains a changed copy of parts of invoice-extractor: Polish column names, several Excel sheets; its source is in `tabele/`. The other files are unmodified. License texts are inside the `.whl` archives and in `foto/`.
 
 ## invoice-extractor
 

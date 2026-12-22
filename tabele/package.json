@@ -1,0 +1,13 @@
+{
+  "name": "invoice-reader-line-items",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node buduj.mjs"
+  },
+  "devDependencies": {
+    "bidi-js": "1.1.0",
+    "esbuild": "0.28.2"
+  }
+}

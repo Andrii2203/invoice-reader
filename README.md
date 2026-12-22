@@ -26,7 +26,23 @@ No language model is used: rules and templates in Python, running through [Pyodi
 - Rules alone read 95% of fields correctly on 211 held-out documents (12 fields each). Almost all of them are synthetic or standard samples, 5 are real invoices, and on those the result was 63%.
 - Learning, measured on 100 synthetic invoices (25 forms) that were not used to build it, with 1 to 4 earlier invoices of the same form already corrected: wrong or empty fields per invoice fell from 1.56 to 0.19, yellow cells from 99.7% to 28.5%. Two wrong values were not marked yellow. On a second set of 113 invoices, where the rules already do well, wrong or empty fields fell only from 0.35 to 0.28.
 
+## For AI assistants (MCP)
+
+The same reader as a local MCP server for Claude, Cursor and other clients: it reads a folder of digital PDF invoices and saves Excel, CSV or JSON. The server sends nothing itself, but the assistant sees what it returns. Details: [mcp/](mcp/).
+
+```
+claude mcp add invoice-reader -- npx -y invoice-reader-mcp
+```
+
 ## Code
 
-`engine/` is the Python source, `engine.zip` is the same code as the page loads it, `app.js` is the page.
-Local run: `python -m http.server` in this folder.
+- `engine/` is the Python source of the reader, `engine.zip` is the same code as the page loads it.
+- `app.js`, `foto.js` and `lang.js` are the page. Local run: `python -m http.server` in this folder.
+- `tabele/` is the TypeScript source of `pozycje.js` (line items and Excel). Build: `cd tabele && npm ci && npm run build`.
+- `mcp/` is the MCP server. Test: `cd mcp && npm ci && node pakiet.mjs && node test.mjs`.
+
+Code comments are mostly in Polish and Ukrainian.
+
+## License
+
+[MIT](LICENSE). Third-party software keeps its own licenses: [THIRD_PARTY.md](THIRD_PARTY.md). Found an invoice that is read wrong? [Open an issue](https://github.com/Andrii2203/invoice-reader/issues), but please do not attach a real invoice.
