@@ -1,7 +1,7 @@
 name: mcp-test
 on:
   push:
-    paths: ["mcp/**", "engine.zip", "pozycje.js", "lib/**", ".github/workflows/mcp-test.yml"]
+    paths: ["mcp/**", "engine.zip", "pozycje.js", "lib/**", "foto.js", "foto/**", ".github/workflows/mcp-test.yml"]
   workflow_dispatch:
 permissions:
   contents: read

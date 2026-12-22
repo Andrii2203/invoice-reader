@@ -1,4 +1,6 @@
-# Third-party software in `assets/`
+# Third-party software
+
+In `assets/`:
 
 | Package | License | Source |
 |---|---|---|
@@ -6,10 +8,14 @@
 | pypdfium2 5.15.2 (with PDFium) | Apache-2.0 / BSD-3-Clause and PDFium licenses | https://github.com/pypdfium2-team/pypdfium2 |
 | PyYAML 6.0.3 | MIT | https://github.com/yaml/pyyaml |
 | Pillow 12.2.0 | MIT-CMU | https://github.com/python-pillow/Pillow |
+| ONNX Runtime Web 1.31.1 | MIT | https://github.com/microsoft/onnxruntime |
+| ppu-paddle-ocr 6.12.0 | MIT | https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr |
+| ppu-ocv 4.0.1 | MIT | https://github.com/PT-Perkasa-Pilar-Utama/ppu-ocv |
+| PP-OCRv6 small models (PaddleOCR) | Apache-2.0 | https://huggingface.co/snowfluke/ppu-paddle-ocr-models |
 | invoice-extractor, table parsing and Excel writer (commit 6907bfa), bundled in `pozycje.js` | MIT | https://github.com/renanbazinin/invoice-extractor |
 | bidi-js, bundled in `pozycje.js` | MIT | https://github.com/lojjic/bidi-js |
 
-`pozycje.js` contains a changed copy of parts of invoice-extractor: Polish column names, several Excel sheets. The other files are unmodified. License texts of pypdfium2 (with PDFium), PyYAML and Pillow are inside their `.whl` archives (zip files). Pyodide: https://www.mozilla.org/MPL/2.0/, its source code is in the repository above. CPython: https://docs.python.org/3/license.html
+`pozycje.js` contains a changed copy of parts of invoice-extractor: Polish column names, several Excel sheets. In `assets/foto/ppu` only the import paths were changed. The other files are unmodified. License texts of pypdfium2 (with PDFium), PyYAML and Pillow are inside their `.whl` archives (zip files), those of ppu-paddle-ocr and ppu-ocv in `assets/foto/`. ONNX Runtime: https://github.com/microsoft/onnxruntime/blob/main/LICENSE. PP-OCRv6: https://www.apache.org/licenses/LICENSE-2.0. `@napi-rs/canvas` (MIT) is installed by npm as a dependency. Pyodide: https://www.mozilla.org/MPL/2.0/, its source code is in the repository above. CPython: https://docs.python.org/3/license.html
 
 ## invoice-extractor
 

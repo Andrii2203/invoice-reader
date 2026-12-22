@@ -2,19 +2,19 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Andrii2203/invoice-reader",
   "title": "Invoice Reader",
-  "description": "Reads PDF invoices on your computer into fields and line items. Saves Excel, CSV or JSON.",
+  "description": "Reads PDF invoices, scans and photos on your computer. Fields, line items, Excel, CSV, JSON.",
   "websiteUrl": "https://andrii2203.github.io/invoice-reader/",
   "repository": {
     "url": "https://github.com/Andrii2203/invoice-reader",
     "source": "github",
     "subfolder": "mcp"
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "invoice-reader-mcp",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "transport": {
         "type": "stdio"
       }

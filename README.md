@@ -28,7 +28,7 @@ No language model is used: rules and templates in Python, running through [Pyodi
 
 ## For AI assistants (MCP)
 
-The same reader as a local MCP server for Claude, Cursor and other clients: it reads a folder of digital PDF invoices and saves Excel, CSV or JSON. The server sends nothing itself, but the assistant sees what it returns. Details: [mcp/](mcp/).
+The same reader as a local MCP server for Claude, Cursor and other clients: it reads a folder of PDF invoices, scans and photos and saves Excel, CSV or JSON. The server sends nothing itself, but the assistant sees what it returns. Details: [mcp/](mcp/).
 
 ```
 claude mcp add invoice-reader -- npx -y invoice-reader-mcp

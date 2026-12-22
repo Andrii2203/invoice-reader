@@ -1,9 +1,9 @@
 {
   "name": "invoice-reader-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "mcpName": "io.github.Andrii2203/invoice-reader",
   "type": "module",
-  "description": "Local MCP server that reads PDF invoices into fields and line items and saves Excel, CSV or JSON.",
+  "description": "Local MCP server that reads PDF invoices, scans and photos into fields and line items and saves Excel, CSV or JSON.",
   "keywords": [
     "mcp",
     "mcp-server",
@@ -13,6 +13,8 @@
     "pdf",
     "pdf-to-excel",
     "invoice-data-extraction",
+    "invoice-ocr",
+    "ocr",
     "accounts-payable",
     "offline"
   ],
@@ -34,6 +36,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.6.0",
+    "@napi-rs/canvas": "^1.2.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -42,6 +45,7 @@
   "files": [
     "server.mjs",
     "reader.mjs",
+    "eyes.mjs",
     "assets",
     "THIRD_PARTY.md"
   ],

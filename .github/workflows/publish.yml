@@ -1,0 +1,33 @@
+# Publishes mcp/ to npm when a tag v* is pushed. npm trusts this workflow through OIDC (Trusted Publisher), no token is stored.
+name: publish
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: the tag, package.json and server.json name one version
+        run: |
+          set -euo pipefail
+          V=$(jq -r .version package.json)
+          test "v$V" = "$GITHUB_REF_NAME"
+          test "$V" = "$(jq -r .version server.json)"
+          test "$V" = "$(jq -r '.packages[0].version' server.json)"
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - run: node pakiet.mjs
+      - run: node test.mjs
+      - run: npm publish --provenance --access public
