@@ -23,7 +23,7 @@ The server itself sends nothing: no network, no language model, no account. But 
 | `save_invoices` | `path`, `output` (.xlsx, .csv, .json), `recursive`, `overwrite` → one table |
 
 ## Set up
-Needs Node.js 20.12 or newer. Tested with Claude Code on Windows (Node 24) and with a plain MCP client on Linux (Node 20 and 22). Not tested on macOS.
+Needs Node.js 20.12 or newer. Tested with Claude Code on Windows (Node 24) and with a plain MCP client on Windows, Linux and macOS (Node 20 and 24).
 
 Claude Code:
 ```
