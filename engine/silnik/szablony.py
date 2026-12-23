@@ -9,15 +9,17 @@ from collections import Counter
 from difflib import SequenceMatcher
 
 from . import daty
-from .pola import _liczba
+from .pola import _liczba, minus
 
 DATA = re.compile(r"(?<!\d)\d{4}-\d\d-\d\d(?!\d)")
 SUMY = ("total_net", "total_tax", "total_gross")
+ZNIZKA = "total_discount"  # нетто − знижка + податок = брутто; її відсутність — звичайна річ, а не пропуск
 LICZBA = re.compile(r"(?<![\w.,/-])\(?-?[$€£]?\s?\d+(?:[.,' ]\d{3})*(?:[.,]\d+)?\)?(?![\w/-]|[.,]\d)")  # будь-яке число, не лише з копійками
 STALE = {"seller_name", "seller_vat", "iban", "currency"}  # в одного постачальника не змінюються
 WAGA = {"stala": 9, "po": 4, "przed": 2, "pod": 2, "wiersz": 1}
 MOCNE = {"po", "przed", "pod"}
 _z = lambda s: re.sub(r"[\W_]", "", str(s)).lower()
+_klucz = lambda x: x if isinstance(x, float) else _z(x)  # -123 і 123 — різні голоси
 _slowa = lambda s: re.findall(r"[^\W\d_]{2,}", s.lower())
 _po = lambda s: " ".join(_slowa(s)[-4:])
 _przed = lambda s: " ".join(_slowa(s)[:3])
@@ -38,6 +40,12 @@ def rodzaj(v) -> str:
 
 
 def _dowolna(s: str) -> float | None:
+    m = re.search(r"\d(?:.*\d)?", s)
+    x = _bez_znaku(s)
+    return -x if x and m and minus(s, *m.span()) else x
+
+
+def _bez_znaku(s: str) -> float | None:
     c = re.sub(r"[^\d.,]", "", s)
     if re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", c):  # 1,234 або 1.234.567 — тисячі
         return float(re.sub(r"\D", "", c))
@@ -51,7 +59,7 @@ def _dowolna(s: str) -> float | None:
 def _wartosci(linia: str, r: str, dl: int, ust: dict, kwota: re.Pattern):
     """Усі значення потрібного виду в рядку: (початок, кінець, значення). dl — довжина коду на прикладі."""
     if r == "kwota":
-        return [(m.start(), m.end(), abs(_liczba(ust, m[0]))) for m in kwota.finditer(linia)]
+        return [(m.start(), m.end(), -x if x and minus(linia, *m.span()) else x) for m in kwota.finditer(linia) for x in [abs(_liczba(ust, m[0]))]]
     if r == "liczba":
         return [(m.start(), m.end(), x) for m in LICZBA.finditer(linia) if (x := _dowolna(m[0])) is not None]
     if r == "data":
@@ -83,7 +91,7 @@ def _wartosci(linia: str, r: str, dl: int, ust: dict, kwota: re.Pattern):
 
 def _rowne(a, b) -> bool:
     if isinstance(a, float) or isinstance(b, float):
-        return isinstance(a, (int, float)) and isinstance(b, (int, float)) and abs(abs(a) - abs(b)) < 0.005
+        return isinstance(a, (int, float)) and isinstance(b, (int, float)) and _centy(a) == _centy(b)
     return _z(a) == _z(b)
 
 
@@ -235,8 +243,8 @@ def czytaj(tekst: str, szablon: dict, ust: dict, kwota: re.Pattern, pewnosc: dic
             if k["typ"] == "stala" and not (_jest(k["wartosc"], zwarty) or pole == "currency" and re.search(rf"(?<![A-Z]){k['wartosc']}(?![A-Z])", tekst)):
                 continue
             if (x := _zastosuj(k, meta, linie, ust, kwota)) is not None:
-                glosy[_z(x)] += 1 if k["typ"] == "stala" and pole == "currency" else WAGA[k["typ"]]
-                wartosci.setdefault(_z(x), x)
+                glosy[_klucz(x)] += 1 if k["typ"] == "stala" and pole == "currency" else WAGA[k["typ"]]
+                wartosci.setdefault(_klucz(x), x)
         if glosy:
             naj, g = glosy.most_common(1)[0]
             wynik[pole] = wartosci[naj]
@@ -248,8 +256,13 @@ def czytaj(tekst: str, szablon: dict, ust: dict, kwota: re.Pattern, pewnosc: dic
     return wynik
 
 
+def _centy(v: float) -> int:
+    return round(v * 100)
+
+
 def _gra(d: dict) -> bool:
-    return bool(all(isinstance(d.get(k), (int, float)) for k in SUMY) and d[SUMY[1]] and abs(abs(d[SUMY[0]]) + abs(d[SUMY[1]]) - abs(d[SUMY[2]])) < 0.02)
+    """Нетто − знижка + податок = брутто до цента, без допуску, зі знаком."""
+    return bool(all(isinstance(d.get(k), (int, float)) for k in SUMY) and d[SUMY[1]] and _centy(d[SUMY[0]]) - _centy(d.get(ZNIZKA) or 0) + _centy(d[SUMY[1]]) == _centy(d[SUMY[2]]))
 
 
 def do_sprawdzenia(wynik: dict, szablon: dict, ogolne: dict, pewnosc: dict, pola, prog: float = 0.6) -> dict[str, str]:
@@ -258,13 +271,15 @@ def do_sprawdzenia(wynik: dict, szablon: dict, ogolne: dict, pewnosc: dict, pola
     zolte = {}
     for p in pola:
         v, s, o = wynik.get(p), szablon.get(p), ogolne.get(p)
+        if v is None and p == ZNIZKA and s is None:
+            continue
         if v is None:
             zolte[p] = "brak"
-        elif p in SUMY and _gra(wynik) or s is not None and o is not None and _rowne(s, o):
+        elif p in (*SUMY, ZNIZKA) and _gra(wynik) or s is not None and o is not None and _rowne(s, o):
             continue
         elif s is not None and o is not None:
             zolte[p] = "dwa odczyty"
-        elif p in SUMY and all(isinstance(wynik.get(k), (int, float)) for k in SUMY):
+        elif p in (*SUMY, ZNIZKA) and all(isinstance(wynik.get(k), (int, float)) for k in SUMY):
             zolte[p] = "sumy się nie zgadzają"
         elif not (s is not None and _rowne(s, v) and pewnosc.get(p, 0) >= prog):
             zolte[p] = "niepewne"
@@ -281,6 +296,6 @@ def polacz(szablon: dict, ogolne: dict, pewnosc: dict, prog: float = 0.6) -> dic
     if not _gra(w):
         for d in (szablon, ogolne):
             if _gra(d):
-                w.update({k: d[k] for k in SUMY})
+                w.update({k: d.get(k) for k in (*SUMY, ZNIZKA)})
                 break
     return w

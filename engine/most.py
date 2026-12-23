@@ -9,7 +9,7 @@ from silnik.pipeline import klasyfikuj, tekst_pdf, ustawienia, wczytaj_typy, wyc
 UST, TYPY = ustawienia(), wczytaj_typy()
 KW = re.compile(UST["wzorce"]["KWOTA"])
 POLA = ["number", "issue_date", "due_date", "seller_name", "seller_vat", "buyer_name", "buyer_vat", "iban",
-        "currency", "total_net", "total_tax", "total_gross"]
+        "currency", "total_net", "total_discount", "total_tax", "total_gross"]
 POWODY = {"brak": "none", "dwa odczyty": "two", "sumy się nie zgadzają": "sums", "niepewne": "unsure"}  # тексти в lang.js
 
 
@@ -34,7 +34,7 @@ def czytaj(tekst: str, szablony: list[dict]) -> dict:
         if w.get(p) is None:
             zolte.pop(p, None)
     n, t, g = (w.get(p) for p in S.SUMY)
-    if None not in (n, t, g) and abs(n + t - g) < 0.015:  # сходяться між собою, але документ цього не підтверджує
+    if None not in (n, t, g) and S._centy(n) - S._centy(w.get(S.ZNIZKA) or 0) + S._centy(t) == S._centy(g):  # сходяться між собою, але документ цього не підтверджує
         zolte = {p: "niepewne" if z == "sumy się nie zgadzają" else z for p, z in zolte.items()}
     return {"values": {p: w.get(p) for p in POLA + wlasne}, "check": {p: POWODY[z] for p, z in zolte.items()}, "known": sz is not None, "invoice": bool(typ)}
 
@@ -181,7 +181,7 @@ def _kandydaci(pole: str, v) -> list[tuple[int, int]]:
     w = []
     if isinstance(v, (int, float)):
         for a, b, t in _okna(3):
-            if (not w or a >= w[-1][1]) and re.fullmatch(r"[^\d]{0,4}\d[\d.,' ]*[^\d]{0,4}", t) and (x := S._dowolna(t.strip(" .,"))) is not None and abs(x - abs(v)) < .005:
+            if (not w or a >= w[-1][1]) and re.fullmatch(r"[^\d]{0,4}\d[\d.,' ]*[^\d]{0,4}", t) and (x := S._dowolna(t.strip(" .,"))) is not None and abs(S._centy(x)) == abs(S._centy(v)):
                 w.append((a, b))
         return w
     if S.DATA.fullmatch(str(v)):

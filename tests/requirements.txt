@@ -1,0 +1,5 @@
+hypothesis==6.177.3
+pytest==9.2.0
+PyYAML==6.0.4
+pypdfium2==5.15.2
+pillow==13.0.0

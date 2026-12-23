@@ -7,6 +7,21 @@ def _cyfry(ust: dict, s: str) -> str:
     return re.sub(r"\D", "", s)
 
 
+_WAL = r"(?:US\$|[$€£₹]|zł|Rs\.?|(?<![A-Za-z])(?:EUR|USD|GBP|PLN|CHF|ZAR|NAD|ZMW|INR|SEK|NOK|DKK|CZK|AUD|CAD|NZD|SGD|R|K))"
+_MINUS = re.compile(rf"(?:^|[\s(:=|;,]|{_WAL})[-\u2010\u2011\u2212\u2013](?:{_WAL} ?)?$")
+_KRESKA = re.compile(rf"[-\u2010\u2011\u2212\u2013]\s+(?:{_WAL}\s?)?$")
+_NAWIAS = re.compile(rf"\((?:{_WAL} ?)?$")
+
+
+def minus(tekst: str, a: int, b: int) -> bool | None:
+    """Чи надруковано мінус біля числа tekst[a:b]: «-1,00», «EUR -1,00», «-€1,00», «(1,00)», «1,00-».
+    None — тире через пробіл («Total - 1,00»): це може бути й мінус, і роздільник."""
+    przed, po = tekst[max(0, a - 12):a], tekst[b:b + 2]
+    if _MINUS.search(przed) or _NAWIAS.search(przed) and po[:1] == ")" or re.match(r"-(?!\w)", po):
+        return True
+    return None if _KRESKA.search(przed) else False
+
+
 def _liczba(ust: dict, s: str) -> float:
     if m := re.fullmatch(rf"(.*)[{re.escape(ust['separatory_dziesietne'])}](\d+)", s):
         calkowite, ulamek = m.groups()

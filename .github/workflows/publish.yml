@@ -1,15 +1,20 @@
-# Publishes mcp/ to npm when a tag v* is pushed. npm trusts this workflow through OIDC (Trusted Publisher), no token is stored.
+# One tag v* = one release: rules, then npm, then the MCP registry. Both trust this workflow through GitHub OIDC, no token is stored.
 name: publish
 on:
   push:
     tags: ["v*"]
 permissions:
   contents: read
-  id-token: write
 jobs:
+  rules:
+    uses: ./.github/workflows/rules.yml
   npm:
+    needs: rules
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
     defaults:
       run:
         working-directory: mcp
@@ -31,3 +36,28 @@ jobs:
       - run: node pakiet.mjs
       - run: node test.mjs
       - run: npm publish --provenance --access public
+  registry:
+    needs: npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: wait until npm shows the new version
+        run: |
+          V=$(jq -r .version mcp/server.json)
+          for i in $(seq 60); do
+            npm view invoice-reader-mcp versions --json --prefer-online | jq -e --arg v "$V" 'index($v)' >/dev/null && exit 0
+            sleep 15
+          done
+          exit 1
+      - name: publish
+        run: |
+          set -euo pipefail
+          REG=https://registry.modelcontextprotocol.io
+          ID=$(curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$REG" | jq -r .value)
+          TOKEN=$(jq -n --arg t "$ID" '{oidc_token:$t}' | curl -sS --fail-with-body -H 'Content-Type: application/json' -d @- "$REG/v0/auth/github-oidc" | jq -r .registry_token)
+          echo "::add-mask::$TOKEN"
+          curl -sS --fail-with-body -H 'Content-Type: application/json' -H "Authorization: Bearer $TOKEN" -d @mcp/server.json "$REG/v0/publish"

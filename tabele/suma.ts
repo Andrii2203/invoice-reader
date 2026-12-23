@@ -17,6 +17,9 @@ export function czytania(s: string): number[] {
 /** Підписи підсумків, податку й оплати: такий рядок — не товар, навіть якщо його число складається в суму. */
 export const PODSUMOWANIE = /^(?:(?:brutto|netto|positions|rechnungs|zwischen|gesamt|waren|end)-?(?:summe|betrag|beitrag|wert)|summe|offene zahlung|erhaltene anzahlung|anzahlung|(?:zahl|steuer)betrag|(?:umsatz|mehrwert|versicherungs?)-?steuer|mwst|ust\b|(?:(?:statutory|plus|incl\.?|including|zzgl\.?|inkl\.?) )?(?:vat|mwst|ust)\b(?=\.?[\s:]*(?:[\d(%$€£]|amount|total|$))|tva\b|iva\b|btw\b|sub-?\s?total|(?:grand |net |gross |invoice )?total(?: due| amount| net| gross| ttc| ht)?(?=[\s:]*(?:[\d$€£(]|$))|amount (?:due|paid)|balance(?: due)?(?=[\s:]*(?:[\d$€£(]|$))|sales tax|razem|og[oó][lł]em|do zap[lł]aty|suma\b|sprzeda[zżź] (?:opodatk|zwoln)|ptu\b|kwota (?:vat|podatku)|warto[sś][cć] (?:netto|brutto)|w tym\b|zap[lł]acono|got[oó]wka|reszta(?=[\s:]*(?:\d|$))|rozliczenie)/iu
 const kwota = (s: string) => czytania(s)[0]!
+/** Гроші порівнюємо цілими центами: «сходиться» означає до цента. blisko лише впізнає, де який рядок. */
+export const centy = (x: number) => Math.round(x * 100)
+export const razem = (l: { kwota: number | null }[]) => l.reduce((a, x) => a + centy(x.kwota!), 0)
 const blisko = (a: number, b: number, e = 0.011) => Math.abs(a - b) <= e
 
 /** Фото трохи перекошене: рядки рушія вже зібрано вздовж нахилу, за ними його й міряємо. */
@@ -93,17 +96,17 @@ function opisz(ws: Wiersz[], i: number, od: number, doo: number, kol: number | n
   return { opis: czysty(opis.replace(KW, '')).replace(/^\d{1,3}[.)]?\s+(?=\p{L})/u, '') || null, w }
 }
 /** Найвища група рядків поспіль, суми яких разом дають підсумок документа. */
-function domykane(ws: Wiersz[], cele: number[], kol: number | null): { l: Pozycja[]; pod: boolean } | null {
+function domykane(ws: Wiersz[], cele: number[], kol: number | null): { l: Pozycja[]; pod: boolean; rowno: boolean } | null {
   const tow = ws.map((r) => !r.kom.some((k) => PODSUMOWANIE.test(k.t))) // підсумки лишаються цілями, але не товарами
   const x1 = ws.flatMap((r) => r.k.map((k) => k.x)).sort((a, b) => b - a), stolpce: number[] = []
   for (const x of x1) if (!stolpce.some((s) => Math.abs(s - x) < 0.012) && x1.filter((y) => Math.abs(x - y) < 0.012).length > 1) stolpce.push(x)
   const pelne = ws.flatMap((r, i) => r.k.map((k) => ({ i, k: k.v }))), listy = [...stolpce.map((x) => ws.flatMap((r, i) => { const k = tow[i] && r.k.find((k) => Math.abs(k.x - x) < 0.012); return k ? [{ i, k: k.v }] : [] })), ws.flatMap((r, i) => (tow[i] && r.k.length ? [{ i, k: r.k[r.k.length - 1]!.v }] : []))]
-  for (const pod of [false, true]) for (const a of listy) { const p = grupa(ws, a, pelne, cele, kol, pod); if (p) return { l: p, pod } }
+  for (const pod of [false, true]) for (const rowno of [true, false]) for (const a of listy) { const p = grupa(ws, a, pelne, cele, kol, pod, rowno); if (p) return { l: p, pod, rowno } }
   return null
 }
-function grupa(ws: Wiersz[], a: { i: number; k: number }[], pelne: { i: number; k: number }[], cele: number[], kol: number | null, pod: boolean): Pozycja[] | null {
+function grupa(ws: Wiersz[], a: { i: number; k: number }[], pelne: { i: number; k: number }[], cele: number[], kol: number | null, pod: boolean, rowno: boolean): Pozycja[] | null {
   for (let s = 0; s < a.length; s++) for (let sum = 0, e = s; e < a.length && e < s + 200; e++) {
-    sum += a[e]!.k; const tol = 0.011 + 0.002 * (e - s), cel = pod ? e > s && sum > 0 && pelne.filter((x) => x.i > a[e]!.i).slice(0, 3).some((x) => blisko(sum, x.k, tol)) && cele.some((c) => sum > 0.3 * c) : cele.some((c) => blisko(sum, c, tol))
+    sum += a[e]!.k; const tol = 0.011 + 0.002 * (e - s), trafia = (x: number) => rowno ? centy(sum) === centy(x) : blisko(sum, x, tol), cel = pod ? e > s && pelne.filter((x) => x.i > a[e]!.i).slice(0, 3).some((x) => trafia(x.k)) && cele.some((c) => sum * c > 0 && Math.abs(sum) > 0.3 * Math.abs(c)) : cele.some(trafia)
     if (!cel) continue
     if (e > s && a[s]!.k && cele.some((c) => blisko(a[s]!.k, c))) break // «нетто + податок = брутто» — це підсумки, а не товари
     if (e === s && !pelne.some((x) => x.i > a[e]!.i && cele.some((c) => blisko(x.k, c)))) break // єдиний рядок: підсумок має стояти ще раз нижче
@@ -123,7 +126,7 @@ function grupa(ws: Wiersz[], a: { i: number; k: number }[], pelne: { i: number; 
   return null
 }
 const NAZWA = /^(?:bezeichnung|artikelbeschreibung|beschreibung|artikel(?:bezeichnung)?|leistung|description|item|product|nazwa(?: towaru.*| usługi.*)?|opis|d[ée]signation|descripci[oó]n|concepto|descrizione|omschrijving)$/iu
-export function wlasne(words0: Slowo[], cele: number[]): { domkniete: { l: Pozycja[]; pod: boolean } | null; razy: Pozycja[]; reszta: Pozycja[] } {
+export function wlasne(words0: Slowo[], cele: number[]): { domkniete: { l: Pozycja[]; pod: boolean; rowno: boolean } | null; razy: Pozycja[]; reszta: Pozycja[] } {
   const words = words0.map((w) => [w[0].replace(/\x02/g, '-'), ...w.slice(1)] as Slowo), ws = wiersze(words), n = ws.flatMap((r) => r.kom).find((k) => NAZWA.test(k.t))
   const od = ws.findIndex((r, i) => razy(r, ws[i - 1])), doo = ws.findIndex((r, i) => i > od && r.k.some((k) => cele.some((c) => blisko(k.v, c)))), reszta: Pozycja[] = []
   if (od >= 0 && doo > od) for (let i = od; i < doo; i++) { const r = ws[i]!, x = razy(r, ws[i - 1]); if (x) reszta.push(x); else if (r.k.length && !r.kom.some((k) => PODSUMOWANIE.test(k.t))) { const o = opisz(ws, i, i, i, null); if (o.opis) reszta.push({ opis: o.opis, ilosc: null, cena: null, kwota: r.k[r.k.length - 1]!.v, miejsce: ramka(slowa(r)) }) } }

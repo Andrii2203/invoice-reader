@@ -8,7 +8,7 @@ import { Worker } from "node:worker_threads";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const ASSETS = [join(here, "assets"), join(here, "../strona/wydanie")].find((d) => existsSync(join(d, "engine.zip")));  // assets = тека майбутнього пакета
-export const FIELDS = ["number", "issue_date", "due_date", "seller_name", "seller_vat", "buyer_name", "buyer_vat", "iban", "currency", "total_net", "total_tax", "total_gross"];
+export const FIELDS = ["number", "issue_date", "due_date", "seller_name", "seller_vat", "buyer_name", "buyer_vat", "iban", "currency", "total_net", "total_discount", "total_tax", "total_gross"];
 const WHY = { none: "not found in the document", two: "two different readings", sums: "net + tax does not equal gross" };
 // «unsure» рушій ставить майже всьому, поки немає шаблону людини (на прихованих хибних серед таких 2,1 %), тож як позначка воно нічого не каже: про нього — речення в server.mjs.
 // Порожні IBAN, термін чи VAT ID здебільшого справді відсутні на бланку (231 з 255), їх видно як null; тривожно, коли немає номера або сум.
@@ -98,7 +98,7 @@ export async function listFiles(path, recursive) {
   return all.filter((e) => e.isFile() && known(e.name)).map((e) => join(e.parentPath, e.name)).sort();
 }
 
-const LABEL = { number: "Invoice number", issue_date: "Issue date", due_date: "Due date", seller_name: "Seller", seller_vat: "Seller VAT ID", buyer_name: "Buyer", buyer_vat: "Buyer VAT ID", iban: "IBAN", currency: "Currency", total_net: "Net", total_tax: "Tax", total_gross: "Gross" };
+const LABEL = { number: "Invoice number", issue_date: "Issue date", due_date: "Due date", seller_name: "Seller", seller_vat: "Seller VAT ID", buyer_name: "Buyer", buyer_vat: "Buyer VAT ID", iban: "IBAN", currency: "Currency", total_net: "Net", total_discount: "Discount", total_tax: "Tax", total_gross: "Gross" };
 const doubts = (r) => r.error ? r.error : [...(r.looks_like_invoice ? [] : ["May not be an invoice"]), ...(r.read_from ? ["Scan or photo: compare with the picture"] : []), ...Object.keys(r.to_check).map((f) => LABEL[f])].join(" / ");
 
 export async function toFile(rows, ext) {

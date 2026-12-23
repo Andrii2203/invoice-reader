@@ -7,7 +7,7 @@ import { wordClass } from './src/read/units'
 import { analyzeStructure } from './src/structure'
 import { interpret } from './src/interpret'
 import { resolve } from './src/validate'
-import { PODSUMOWANIE, srodkowane, wlasne, wyprostuj, type Pozycja } from './suma'
+import { centy, PODSUMOWANIE, razem, srodkowane, wlasne, wyprostuj, type Pozycja } from './suma'
 
 /** [текст, сторінка, рядок рушія, x0, y0, x1, y1], координати — частки сторінки (most.pokaz / most.zdjecie). */
 export type Slowo = [string, number, number, number, number, number, number]
@@ -47,20 +47,24 @@ export function pozycje(...a: Parameters<typeof czytaj>) {
 function czytaj(pages: number[], words0: Slowo[], skan: boolean, netto: number | null = null, brutto: number | null = null) {
   const words = skan ? wyprostuj(words0) : words0, cele = [netto, brutto].filter((x): x is number => typeof x === 'number' && x !== 0)
   const zgodne = (l: Pozycja[] | null) => !!l?.length && l.every((x) => x.kwota !== null) && cele.some((c) => Math.abs(l.reduce((a, x) => a + x.kwota!, 0) - c) <= 0.011 + 0.002 * l.length)
+  const rowno = (l: Pozycja[]) => cele.some((c) => razem(l) === centy(c)) // що каже людині «сходиться»: до цента
   let t: Pozycja[] = []; try { t = tabela(pages, words, skan).filter((x) => !(x.ilosc === null && x.opis && PODSUMOWANIE.test(x.opis))) } catch (e) { console.warn(e) }
-  if (zgodne(t)) return { pozycje: t, zgodne: true, skad: 'tabela' }
+  if (zgodne(t)) return { pozycje: t, zgodne: rowno(t), skad: 'tabela' }
   const w = wlasne(words, cele)
-  if (zgodne(w.razy)) return { pozycje: w.razy, zgodne: true, skad: 'razy' }
+  if (zgodne(w.razy)) return { pozycje: w.razy, zgodne: rowno(w.razy), skad: 'razy' }
   // у таблиці кожен рядок сам себе підтверджує (кількість × ціна = сума): слабший здогад її не замінює
   const pewna = t.length > 1 && t.every((x) => x.ilosc !== null && x.cena !== null && x.kwota !== null && Math.abs(x.ilosc * x.cena - x.kwota) < 0.011), d = w.domkniete
-  if (d && pewna && (d.pod || d.l.length < t.length)) { const s = (l: Pozycja[]) => l.reduce((a, x) => a + x.kwota!, 0); return { pozycje: t, zgodne: Math.abs(s(t) - s(d.l)) < 0.02, skad: 'tabela' } }
+  if (d && pewna && (d.pod || d.l.length < t.length)) return { pozycje: t, zgodne: d.rowno && razem(t) === razem(d.l), skad: 'tabela' }
   if (d) { // сума сходиться в одного, а кількість, ціну чи точнішу назву може знати інший
     const wolne = [...w.razy, ...t.filter((x) => x.opis)]
     const l = d.l.map((x) => {
       const k = wolne.findIndex((y) => y.kwota !== null && Math.abs(y.kwota - x.kwota!) < 0.005); if (k < 0) return x
       const [y] = wolne.splice(k, 1) as [Pozycja]; return { opis: y.opis ?? x.opis, ilosc: y.ilosc ?? x.ilosc, cena: y.cena ?? x.cena, kwota: x.kwota, miejsce: y.miejsce ?? x.miejsce }
     })
-    return { pozycje: l, zgodne: true, skad: 'suma' }
+    // знижки документа (без кількості, знак протилежний підсумку) поряд із товарами, перевіреними множенням, — не товари
+    const tow = l.filter((x) => !(x.ilosc === null && cele.every((c) => x.kwota! * c < 0)))
+    if (tow.length && tow.length < l.length && tow.every((x) => x.ilosc !== null && x.cena !== null && centy(Math.abs(x.ilosc * x.cena)) === centy(Math.abs(x.kwota!)))) return { pozycje: tow, zgodne: false, skad: 'suma' }
+    return { pozycje: l, zgodne: d.rowno, skad: 'suma' }
   }
   // нічого не сходиться: з таблиці прибираємо підсумки, що потрапили в товари (рядки без кількості від першого «разом»)
   if (t.some((x) => x.ilosc !== null)) { const k = t.findIndex((x) => x.ilosc === null && x.cena === null && cele.some((c) => x.kwota !== null && Math.abs(x.kwota - c) < 0.011)); t = t.filter((x, i) => k < 0 || i < k || x.ilosc !== null) }

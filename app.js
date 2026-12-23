@@ -77,7 +77,7 @@ function frames() {
 
 // --- список полів поряд із документом: усі назви й значення; власні поля додає людина ---
 function fieldList(row) {
-  const on = !!row?.text; $("addf").hidden = !on; $("missing").hidden = !on || !Object.keys(FIELDS).some((f) => row.values[f] == null);
+  const on = !!row?.text; $("addf").hidden = !on; $("missing").hidden = !on || !Object.keys(FIELDS).some((f) => f !== "total_discount" && row.values[f] == null);
   if (!on) return $("fields").replaceChildren(row?.photo ? T.e.busy : "");
   $("fields").replaceChildren(...Object.keys(FIELDS).map((f) => {
     const d = document.createElement("div"), b = document.createElement("button"), n = document.createElement("span"), v = document.createElement("b"); b.type = "button"; b.dataset.f = f; b.className = row.check[f] ? "check" : "";
@@ -99,7 +99,8 @@ $("addf").onsubmit = (e) => { e.preventDefault(); const f = addField($("newf").v
 const listed = (f) => $("fields").querySelector(`[data-f="${CSS.escape(f)}"]`);
 
 // --- рядки товарів: сума рядків має дати нетто або брутто ---
-const fits = (row) => { const s = row.items.reduce((a, x) => a + (x.amount ?? NaN), 0); return !!row.items.length && ["total_net", "total_gross"].some((k) => typeof row.values[k] === "number" && Math.abs(s - row.values[k]) <= .011 + .002 * row.items.length); };
+const cents = (x) => Math.round(x * 100); // гроші порівнюються до цента, без допуску
+const fits = (row) => { const s = row.items.reduce((a, x) => a + cents(x.amount ?? NaN), 0) / 100; return !!row.items.length && ["total_net", "total_gross"].some((k) => typeof row.values[k] === "number" && cents(s) === cents(row.values[k])); };
 function items(row) { // читаються, коли потрібні; виправлене людиною не перечитується
   const key = `${row.values.total_net}|${row.values.total_gross}`; if (row.key === key) return row.items;
   if (row.mine) row.fit = fits(row);
@@ -226,8 +227,8 @@ function confirm(row, vals, lines = {}) {
   for (const o of rows) if (o !== row && o.text) { const before = JSON.stringify([o.values, o.check]); read(o); paint(o); n += before !== JSON.stringify([o.values, o.check]); }
   paint(row); frames();
   const bad = Object.keys(vals).find((f) => l.not_learned.includes(f));
-  const [a, b, g] = ["total_net", "total_tax", "total_gross"].map((k) => row.values[k]), off = [a, b, g].every((x) => typeof x === "number") && Math.abs(a + b - g) > .02;
-  if (off) note(T.badsum(...[a, b, g].map((x) => money(x))), 1); else note(bad ? T.notin(show(bad, vals[bad])) : n ? T.upd(n) : T.learned);
+  const [a, b, g] = ["total_net", "total_tax", "total_gross"].map((k) => row.values[k]), d = row.values.total_discount || 0, off = [a, b, g].every((x) => typeof x === "number") && cents(a) - cents(d) + cents(b) !== cents(g);
+  if (off) note(T.badsum(money(a) + (d ? ` - ${money(d)}` : ""), money(b), money(g)), 1); else note(bad ? T.notin(show(bad, vals[bad])) : n ? T.upd(n) : T.learned);
 }
 const fromCell = (row, f) => { const i = row.inputs[f]; if (!i.dirty) return confirm(row, { [f]: row.values[f] }); i.dirty = false; enter(row, f, i.value); };
 const money = (x) => x.toFixed(2).replace(".", T.dec);

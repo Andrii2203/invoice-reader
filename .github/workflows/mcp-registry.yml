@@ -1,4 +1,4 @@
-# Publishes mcp/server.json to the official MCP registry with GitHub OIDC (no stored tokens). Started by hand, after the npm release.
+# Spare: publish.yml does this by itself after npm. Start by hand only if its registry step failed.
 name: mcp-registry
 on: workflow_dispatch
 permissions:

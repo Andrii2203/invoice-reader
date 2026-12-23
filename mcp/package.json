@@ -1,6 +1,6 @@
 {
   "name": "invoice-reader-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "mcpName": "io.github.Andrii2203/invoice-reader",
   "type": "module",
   "description": "Local MCP server that reads PDF invoices, scans and photos into fields and line items and saves Excel, CSV or JSON.",

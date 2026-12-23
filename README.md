@@ -14,6 +14,7 @@ Guides: [Invoice OCR for scans and photos](https://andrii2203.github.io/invoice-
 - Value not found? Click it or draw around it on the page and say what it is.
 - A corrected invoice becomes a template: the next invoice with the same form is read the same way. Templates stay in your browser.
 - Line items (description, quantity, unit price, amount) are listed under the document, with a note whether they add up to the invoice amount.
+- Money is compared in whole cents. "Adds up" means net − discount + tax = gross with no tolerance. Credit notes keep their minus.
 - Export to Excel (invoices and items on two sheets), CSV (invoices only) or JSON.
 
 No language model is used: rules and templates in Python, running through [Pyodide](https://pyodide.org). Photos and scans are first turned into text by a small recognition model (PaddleOCR), also inside the browser. It is loaded only with the first photo, 46 MB, and then kept.
@@ -40,6 +41,7 @@ claude mcp add invoice-reader -- npx -y invoice-reader-mcp
 - `app.js`, `foto.js` and `lang.js` are the page. Local run: `python -m http.server` in this folder.
 - `tabele/` is the TypeScript source of `pozycje.js` (line items and Excel). Build: `cd tabele && npm ci && npm run build`.
 - `mcp/` is the MCP server. Test: `cd mcp && npm ci && node pakiet.mjs && node test.mjs`.
+- `tests/` holds property-based tests: rules that must be true for any invoice, tried on thousands of generated ones with a fixed seed. Run: `pip install -r tests/requirements.txt && python -m pytest tests -q`, line items: `cd tests && npm ci && npm test`. A release goes out only when they pass.
 
 Code comments are mostly in Polish and Ukrainian.
 

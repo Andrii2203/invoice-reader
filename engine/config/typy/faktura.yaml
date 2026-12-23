@@ -37,9 +37,9 @@ wzorce:
   SUMA: '(?i:grand total|total credit|total due|amount due|balance due|total payable|total ttc|zahlbetrag|gesamtbetrag|rechnungsbetrag|bruttosumme|do zapłaty|totaal|total)'
 szablon:
   {number: null, issue_date: null, due_date: null, currency: null, seller_name: null, seller_vat: null, buyer_name: null,
-   buyer_vat: null, iban: null, total_net: null, total_tax: null, total_gross: null, totals_check: null}
+   buyer_vat: null, iban: null, total_net: null, total_discount: null, total_tax: null, total_gross: null, totals_check: null}
 sumy:
-  pola: {netto: total_net, podatek: total_tax, brutto: total_gross, zgodne: totals_check, waluta: currency}
+  pola: {netto: total_net, znizka: total_discount, podatek: total_tax, brutto: total_gross, zgodne: totals_check, waluta: currency}
   okno: 70
   najwyzsza_stawka: 0.3
   pomin: [gesamtbetrag der, total qty, total items, tax id, vat reg, vat no, vat id, tax invoice, tax date, ust-id, ust.-id, ust. %, usst]

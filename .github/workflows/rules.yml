@@ -1,0 +1,36 @@
+# Property-based tests: rules that must hold for any invoice (tests/). Fixed seed, so the same code always gives the same result.
+name: rules
+on:
+  push:
+    branches: ["**"]
+    paths: ["engine/**", "engine.zip", "pozycje.js", "tests/**", ".github/workflows/rules.yml"]
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PRZYKLADY: 5000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: the tested source is the code that the page and the package load
+        run: |
+          python - <<'PY'
+          import pathlib, zipfile
+          z = zipfile.ZipFile("engine.zip"); n = lambda b: b.replace(b"\r\n", b"\n")
+          bad = [f for f in z.namelist() if n(z.read(f)) != n(pathlib.Path("engine", f).read_bytes())]
+          assert z.namelist() and not bad, bad
+          PY
+      - run: pip install -r tests/requirements.txt
+      - run: python -m pytest tests -q -p no:cacheprovider
+      - run: npm ci && npm test
+        working-directory: tests

@@ -2,8 +2,8 @@
 
 A local MCP server that reads PDF invoices, scans and photos for your AI assistant (Claude, Cursor and other MCP clients). It runs the same reader as https://andrii2203.github.io/invoice-reader/.
 
-- **Reads** one file or a folder (PDF, JPG, PNG, WebP): invoice number, issue and due date, seller, buyer, VAT IDs, IBAN, currency, net, tax, gross, and the line items.
-- **Says what is doubtful:** a missing number or total, net + tax that does not equal gross, line items that do not add up.
+- **Reads** one file or a folder (PDF, JPG, PNG, WebP): invoice number, issue and due date, seller, buyer, VAT IDs, IBAN, currency, net, discount, tax, gross, and the line items. A credit note keeps its minus.
+- **Says what is doubtful:** a missing number or total, net − discount + tax that does not equal gross to the cent, line items that do not add up.
 - **Saves** Excel (invoices and line items on two sheets, doubtful cells in yellow), CSV or JSON. An existing file is never replaced unless you ask for it.
 
 ## What leaves your computer
