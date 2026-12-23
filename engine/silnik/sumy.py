@@ -138,8 +138,8 @@ def _znajdz(tekst, spec, kwoty):
         w["podatek"] = sum(stawki)
     if g and w["brutto"] in {v for _, v, _ in n.values()} and (not any(v > 0 for _, v, _ in t.values()) or procenty and not any(procenty)):
         return {"netto": w["brutto"], "podatek": 0, "brutto": w["brutto"]}, True, pg
-    if g and not t and not z:  # податку в документі немає взагалі
-        return {"netto": w["brutto"], "podatek": 0, "brutto": w["brutto"]}, False, pg
+    if g and not t and not z:  # про податок у документі ні слова: порожньо, а не 0 (у фактурі до 450 zł він може бути в ціні)
+        return {"netto": None, "podatek": None, "brutto": w["brutto"]}, False, pg
     # краще порожньо, ніж неможливе: податок не буває більшим за найвищу ставку
     if w["podatek"] and _od_netto(max(w["brutto"] or 0, w["netto"] or 0), maks) < w["podatek"]:
         w["podatek"] = None

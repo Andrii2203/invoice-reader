@@ -138,7 +138,8 @@ def test_9_zero_podatku(netto):
     zero = k_(netto, 0, netto)
     assert czytaj(f"Net amount {zapis(netto)}\nVAT 0% 0.00\nTotal {zapis(netto)}") == (zero, True)
     assert czytaj(f"Net amount {zapis(netto)}\nTotal {zapis(netto)}") == (zero, True)
-    assert czytaj(f"Total {zapis(netto)}") == (zero, False)  # про податок документ мовчить: вирішує людина
+    # про податок документ мовчить → порожньо, а не 0: art. 106e ust. 5 pkt 3 дозволяє не показувати податок у фактурі до 450 zł, хоча в ціні він є
+    assert czytaj(f"Total {zapis(netto)}") == ({"netto": None, "podatek": None, "brutto": netto / 100}, False)
 
 
 @given(NETTO, STAWKA)
