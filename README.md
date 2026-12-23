@@ -41,7 +41,7 @@ claude mcp add invoice-reader -- npx -y invoice-reader-mcp
 - `app.js`, `foto.js` and `lang.js` are the page. Local run: `python -m http.server` in this folder.
 - `tabele/` is the TypeScript source of `pozycje.js` (line items and Excel). Build: `cd tabele && npm ci && npm run build`.
 - `mcp/` is the MCP server. Test: `cd mcp && npm ci && node pakiet.mjs && node test.mjs`.
-- `tests/` holds property-based tests: rules that must be true for any invoice, tried on thousands of generated ones with a fixed seed. Run: `pip install -r tests/requirements.txt && python -m pytest tests -q`, line items: `cd tests && npm ci && npm test`. A release goes out only when they pass.
+- `tests/` holds property-based tests: rules that must be true for any invoice, tried on thousands of generated ones with a fixed seed. Run: `pip install -r tests/requirements.txt && python -m pytest tests -q`, line items: `cd tests && npm ci && npm test`. A release goes out only when they pass. The rules for rounding, several VAT rates and tax counted from gross come from art. 106e of the Polish VAT Act. Mutation testing (cosmic-ray, on the code that finds the totals) with 19 of the 21 totals rules caught 752 of 1,055 deliberately broken versions, 71%; the first 9 rules caught 43%.
 
 Code comments are mostly in Polish and Ukrainian.
 

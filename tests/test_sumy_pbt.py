@@ -100,3 +100,113 @@ def test_5c_sprzeczne_znaki_nie_przechodza(netto, stawka, ktory):
 @given(st.integers(-999_999_999, 999_999_999))
 def test_6_kwota_wpisana_przez_czlowieka_zachowuje_znak(grosze):
     assert szablony._dowolna(zapis(grosze)) == grosze / 100
+
+
+# ——— правила 7–16 дописано 23.12 після мутантів: перші дев'ять описували лише звичайну фактуру (спіймано 43 % поломок) ———
+DWIE = st.lists(STAWKA, min_size=2, max_size=4, unique=True)
+
+
+def k_(netto, podatek_, brutto):
+    return {"netto": netto / 100, "podatek": podatek_ / 100, "brutto": brutto / 100}
+
+
+@given(DWIE, st.lists(NETTO, min_size=4, max_size=4))
+@example([5, 10], [100, 100, 100, 100])  # знайшов PBT 23.12: чек «сходився» з податком лише однієї ставки
+@example([5, 22], [100, 100, 100, 100])  # «Total VAT» прочитано як загальну суму
+@example([5, 7], [1155, 823, 100, 100])  # однаковий податок за двома ставками рахувався раз
+def test_7_kilka_stawek_podatek_sie_dodaje(stawki, netta):
+    netta = netta[:len(stawki)]
+    vaty = [podatek(n, s) for n, s in zip(netta, stawki)]
+    n, t = sum(netta), sum(vaty)
+    linie = [f"VAT {s}% {zapis(v)}" for s, v in zip(stawki, vaty)]
+    assert czytaj("\n".join([f"Net amount {zapis(n)}", *linie, f"Total {zapis(n + t)}"])) == (k_(n, t, n + t), True)
+    # касовий чек: нетто не надруковане, є рядки ставок і загальний податок
+    if t > 0:
+        assert czytaj("\n".join([*linie, f"Total VAT {zapis(t)}", f"Total {zapis(n + t)}"])) == (k_(n, t, n + t), True)
+
+
+@given(NETTO, STAWKA, st.integers(1, 10_000_000), st.sampled_from([1, -1]))
+def test_8_bez_netta_liczy_sie_je_z_brutta(netto, stawka, blad, znak):
+    t = podatek(netto, stawka)
+    assert czytaj(f"VAT {stawka}% {zapis(t)}\nTotal {zapis(netto + t)}") == (k_(netto, t, netto + t), True)
+    if t + znak * blad > 0:  # податок не відповідає надрукованій ставці
+        assert czytaj(f"VAT {stawka}% {zapis(t + znak * blad)}\nTotal {zapis(netto + t)}")[1] is False
+
+
+@given(NETTO)
+def test_9_zero_podatku(netto):
+    zero = k_(netto, 0, netto)
+    assert czytaj(f"Net amount {zapis(netto)}\nVAT 0% 0.00\nTotal {zapis(netto)}") == (zero, True)
+    assert czytaj(f"Net amount {zapis(netto)}\nTotal {zapis(netto)}") == (zero, True)
+    assert czytaj(f"Total {zapis(netto)}") == (zero, False)  # про податок документ мовчить: вирішує людина
+
+
+@given(NETTO, STAWKA)
+def test_10_cena_z_podatkiem_w_srodku_idzie_do_czlowieka(netto, stawka):
+    t = podatek(netto, stawka)
+    for tekst in (f"Subtotal {zapis(netto + t)}\nPrices incl. {stawka}% VAT\nTotal {zapis(netto + t)}",
+                  f"Subtotal incl. tax {zapis(netto + t)}\nVAT rate {stawka}%\nTotal {zapis(netto + t)}"):
+        assert czytaj(tekst) == (k_(netto, t, netto + t), False)  # податок пораховано, а не прочитано
+    k, zgodne = czytaj(f"Subtotal incl. tax {zapis(netto + t)}\nTotal {zapis(netto + t)}")  # ставки немає: не вигадуємо
+    assert (k["netto"], k["podatek"], zgodne) == (None, None, False)
+
+
+@given(NETTO, STAWKA, st.integers(1, 10_000_000), st.sampled_from([1, -1]))
+def test_11_podpisy_w_naglowku_tabeli(netto, stawka, blad, znak):
+    t = podatek(netto, stawka)
+    naglowek = f"Net VAT {stawka}% Total\n"
+    assert czytaj(naglowek + " ".join(map(zapis, (netto, t, netto + t)))) == (k_(netto, t, netto + t), True)
+    if t + znak * blad > 0:
+        assert czytaj(naglowek + " ".join(map(zapis, (netto, t + znak * blad, netto + t))))[1] is False
+
+
+@given(NETTO, STAWKA, st.sampled_from([1, -1]))
+def test_12_przy_bledzie_o_cent_pokazuje_to_co_wydrukowano(netto, stawka, cent):
+    t = podatek(netto, stawka)
+    assert czytaj(faktura(netto, stawka, brutto=netto + t + cent)[0]) == (k_(netto, t, netto + t + cent), False)
+
+
+@given(NETTO, st.integers(31, 90))
+def test_13_niemozliwy_podatek_nie_przechodzi(netto, procent):
+    t = podatek(netto, procent)
+    k, zgodne = czytaj(f"Net amount {zapis(netto)}\nVAT {zapis(t)}\nTotal {zapis(netto + t)}")
+    assert not zgodne
+
+
+JEZYKI = [("Total excl. VAT", "VAT", "Total incl. VAT"), ("Subtotal", "Sales tax", "Amount due"), ("Zwischensumme", "MwSt", "Gesamtbetrag"),
+          ("Nettobetrag", "Umsatzsteuer", "Rechnungsbetrag"), ("Total HT", "TVA", "Total TTC"), ("Subtotaal", "BTW", "Totaal"),
+          ("Razem netto", "Kwota VAT", "Do zapłaty")]
+
+
+@given(NETTO, STAWKA, st.sampled_from(JEZYKI), st.sampled_from([" ", ": ", ":\n", "    "]))
+def test_14_jezyk_i_odstep_nie_zmieniaja_wyniku(netto, stawka, podpisy, odstep):
+    t = podatek(netto, stawka)
+    linie = (f"{p}{odstep}{zapis(v)}" for p, v in zip(podpisy, (netto, t, netto + t)))
+    assert czytaj("\n".join(linie)) == (k_(netto, t, netto + t), True)
+
+
+@given(st.lists(st.integers(100, 9_999_999), min_size=1, max_size=8), STAWKA)
+def test_15_pozycje_nad_suma_nie_mieszaja(pozycje, stawka):
+    n = sum(pozycje)
+    linie = [f"Item {'ABCDEFGH'[i]} {zapis(p)}" for i, p in enumerate(pozycje)]
+    assert czytaj("\n".join(linie) + "\n\n" + faktura(n, stawka)[0]) == (faktura(n, stawka)[1], True)
+
+
+@given(st.integers(0, 10**12), STAWKA)
+def test_16_zaokraglenie_podatku_jak_w_decimal(kwota, stawka):
+    assert sumy._od_netto(kwota, stawka * 100) == podatek(kwota, stawka)  # половина цента — вгору
+    assert sumy._netto_z_brutto(kwota + podatek(kwota, stawka), stawka * 100) == kwota  # туди й назад — той самий цент
+
+
+# ——— правила просто із закону: ustawa o VAT, art. 106e (ELI DU/2004/535, tekst ujednolicony, stan na 21.12.2026) ———
+# ust. 1 pkt 13–15 (нетто, податок за ставками, разом) → 0, 7; ust. 9 (нетто = брутто − податок) → 8, 10; ust. 11 (0,5 гроша вгору) → 16
+@given(st.integers(1, 999_999_999), st.sampled_from([5, 8, 23]))
+def test_17_ust_7_podatek_od_brutto(brutto, stawka):  # KP = WB × SP / (100 + SP)
+    kp = int((Decimal(brutto) * stawka / (100 + stawka)).quantize(Decimal(1), ROUND_HALF_UP))
+    assert brutto - sumy._netto_z_brutto(brutto, stawka * 100) == kp
+
+
+@given(st.lists(NETTO, min_size=2, max_size=20), st.sampled_from([5, 8, 23]))
+def test_18_ust_10_podatek_zlozony_z_pozycji(pozycje, stawka):
+    n, t = sum(pozycje), sum(podatek(p, stawka) for p in pozycje)  # може відрізнятись від ставка × нетто, і це законно
+    assert czytaj(f"Razem netto {zapis(n)}\nKwota VAT {stawka}% {zapis(t)}\nDo zapłaty {zapis(n + t)}") == (k_(n, t, n + t), True)

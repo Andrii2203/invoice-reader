@@ -75,8 +75,13 @@ def _znajdz(tekst, spec, kwoty):
         for p, (o, v, _) in kand.items():
             zb[v] = max(zb.get(v, 0), o + p / dl)
     # кілька ставок: рядки податку додаються («VAT (20%) …», «VAT (10%) …»)
-    stawki = list(dict.fromkeys(v for p, (o, v, s) in sorted(t.items()) if re.search(r"\d ?%", tekst[s:p]) and "\n" not in tekst[s:p].strip()
-                                and v <= _od_netto(maks_kwota, maks)))
+    # однаковий податок за різними ставками — два рядки, а не повтор: ключ — ставка разом із сумою
+    wiersze = {}
+    for p, (_, v, s) in sorted(t.items()):
+        r = re.search(r"(\d+(?:[.,]\d+)?) ?%", tekst[s:p])
+        if r and "\n" not in tekst[s:p].strip() and v <= _od_netto(maks_kwota, maks):
+            wiersze[r[1], v] = v
+    stawki = list(wiersze.values())
     if 2 <= len(stawki) <= 4:
         po_t.setdefault(sum(stawki), 2)
     procenty = [_procent(x) for x in re.findall(r"(?<![\d.,])(\d{1,2}(?:[.,]\d{1,2})?) ?%", tekst)]
@@ -90,7 +95,7 @@ def _znajdz(tekst, spec, kwoty):
                 if not 0 < rowno <= _od_netto(vn, maks) + 1:
                     continue
                 vt = next((x for x in (rowno, rowno + 1, rowno - 1) if x in wszystkie or x in po_t), None)
-                if vt is None or not (vn in po_n or vt in po_t) or (d and not (vn in po_n and vt in po_t)):
+                if vt is None or vt > _od_netto(vn, maks) or (vn in po_t and vn not in po_n) or not (vn in po_n or vt in po_t) or (d and not (vn in po_n and vt in po_t)):
                     continue
                 # підписане лише одне з двох: пару має підтвердити ставка, надрукована в документі
                 if z_podatkiem and vt not in po_t:
@@ -110,15 +115,15 @@ def _znajdz(tekst, spec, kwoty):
     najp = lambda k: max(k, key=lambda p: k[p][0] + p / dl) if k else None
     pn, pt, pg = map(najp, (n, t, g))
     w = {"netto": n[pn][1] if n else None, "podatek": t[pt][1] if t else None, "brutto": g[pg][1] if g else None}
-    # брутто й податок є, нетто не надруковане: ставка з документа мусить підтвердити пару
-    for p, (_, vg, _) in sorted(g.items(), key=lambda x: -x[1][0]):
-        for _, vt, _ in t.values():
-            if 0 < vt < vg and w["netto"] in (None, vg) and any(r and vg - _netto_z_brutto(vg, r) == vt for r in procenty):
-                return {"netto": vg - vt, "podatek": vt, "brutto": vg}, w["netto"] is None, p  # надруковане «нетто» = брутто: документ собі суперечить
     # касовий чек: рядки ставок у сумі дають надрукований загальний податок
     if g and 2 <= len(stawki) <= 4 and w["netto"] in (None, w["brutto"]) and any(v == sum(stawki) for _, v, _ in t.values()):
         vt = sum(stawki)
         return {"netto": w["brutto"] - vt, "podatek": vt, "brutto": w["brutto"]}, True, pg
+    # брутто й податок є, нетто не надруковане: ставка з документа мусить підтвердити пару; кілька ставок — це не один податок, вирішує людина
+    for p, (_, vg, _) in sorted(g.items(), key=lambda x: -x[1][0]):
+        for _, vt, _ in t.values():
+            if 0 < vt < vg and w["netto"] in (None, vg) and any(r and vg - _netto_z_brutto(vg, r) == vt for r in procenty):
+                return {"netto": vg - vt, "podatek": vt, "brutto": vg}, w["netto"] is None and len(stawki) < 2, p  # надруковане «нетто» = брутто: документ собі суперечить
     # «ціни містять 20% ПДВ», податок не надруковано: рахується з підсумку
     m = re.search(spec["w_cenie"], tekst)
     r = _procent(next(filter(None, m.groups()))) if m else 0
