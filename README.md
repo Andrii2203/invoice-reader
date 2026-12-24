@@ -35,6 +35,10 @@ The same reader as a local MCP server for Claude, Cursor and other clients: it r
 claude mcp add invoice-reader -- npx -y invoice-reader-mcp
 ```
 
+The server is listed on Glama, where you can see its tools and quality score and try it online with MCP Inspector before installing:
+
+[![Andrii2203/invoice-reader MCP server](https://glama.ai/mcp/servers/Andrii2203/invoice-reader/badges/card.svg)](https://glama.ai/mcp/servers/Andrii2203/invoice-reader)
+
 ## Code
 
 - `engine/` is the Python source of the reader, `engine.zip` is the same code as the page loads it.
